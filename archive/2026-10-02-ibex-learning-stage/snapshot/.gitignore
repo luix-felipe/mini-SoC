@@ -1,0 +1,24 @@
+# Local agent instructions (first-use document, not versioned yet)
+/AGENTS.md
+
+# Windows alternate data stream metadata materialized by WSL/copies
+*:Zone.Identifier
+
+# Local configuration that may contain machine-specific values or credentials
+.env
+.env.*
+!.env.example
+
+# Generated simulations and legacy results
+/results/*
+!/results/.gitkeep
+
+# Disposable work products. Keep only the directory guides.
+/workspace/*
+!/workspace/README.md
+/reports/*
+!/reports/README.md
+/export/*
+!/export/README.md
+/dbs/*
+!/dbs/README.md
