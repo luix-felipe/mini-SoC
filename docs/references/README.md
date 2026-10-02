@@ -21,3 +21,12 @@ Ao disponibilizar uma referência, atualizar a linha correspondente com, no mín
 - versão/data do documento;
 - caminho ou método autorizado de acesso;
 - hash do arquivo, quando aplicável.
+
+## Repositórios externos de exemplo
+
+| Referência | Uso como exemplo | Observação |
+| --- | --- | --- |
+| [EnICS RTL2GDS Demo](https://github.com/enics-labs/rtl2gds-demo) | organização didática das etapas RTL-to-GDSII | usa ferramentas Cadence; não copiar scripts sem confirmar a licença |
+| [soc-gds2-flow](https://github.com/paramsaini87/soc-gds2-flow) | referência de LibreLane 3 e SKY130 | licença MIT; parte de netlists pré-sintetizadas e pula a síntese Yosys |
+
+São referências metodológicas, não dependências aprovadas do CHIPUS.
