@@ -1,6 +1,9 @@
 # Plano de testes dos cores RISC-V
 
-**Escopo atual:** Croc/CVE2 primeiro; Ibex como fallback.
+**Escopo oficial:** Croc/CVE2 primeiro; Ibex como fallback.
+
+**Atividade atual — 2026-10-05:** laboratório didático curto com um RV32 pequeno antes
+de retomar o Croc. Isso não altera a seleção oficial de CPU.
 
 ## O que os testes provam
 
@@ -64,15 +67,48 @@ pois criam contêineres efêmeros com dependências extras.
 
 ## Próximos gates
 
-1. preservar os dois relatórios de pipe-clean e as revisões usadas;
+### A. Laboratório didático imediato
+
+O veículo proposto é o [PicoRV32](https://github.com/YosysHQ/picorv32), classificado
+como `UNTESTED` e usado apenas para aprendizado. Ele implementa RV32; não existe ISA
+base RISC-V de 8 bits.
+
+1. clonar o repositório oficial e registrar commit e licença;
+2. ler `README.md`, o alvo `test_ez` no `Makefile`, `testbench_ez.v` e o RTL usado;
+3. executar `make -n test_ez` e interpretar cada comando antes da execução real;
+4. executar `make test_ez` e guardar uma evidência textual pequena;
+5. identificar clock, reset, DUT, estímulos, condição de passe e término;
+6. executar um exemplo com firmware e estudar ELF/HEX, preload e halt;
+7. sintetizar diretamente com Yosys e inspecionar relatório e netlist;
+8. por último, executar um único fluxo LibreLane reutilizável até GDSII.
+
+Não criar uma tag/run por etapa. Builds, ondas e bancos de dados são regeneráveis e
+devem ficar ignorados; somente comandos, revisões, resultados resumidos e limitações
+entram no Git.
+
+### B. Retorno ao projeto
+
+1. refazer o Ibex Simple System pelos comandos oficiais e mapear top, testbench,
+   memória, firmware e término;
 2. reproduzir e localizar a causa do término bloqueado no smoke do Croc;
-3. executar `print_config` e testes de periféricos do Croc;
-4. classificar os warnings de lint e executar equivalência RTL/netlist;
-5. adicionar testes Ibex de reset, loads/stores, erro, exceção e interrupção;
-6. executar conformidade ISA para a configuração escolhida;
-7. comparar cores com mesma ISA, memória, clock e interconexão;
-8. revisar constraints com PD e depois investigar setup e limites elétricos;
-9. somente após seleção e constraints realistas, planejar fechamento físico.
+3. identificar no Croc/CVE2 os tops, interfaces OBI, SRAM, boot e periféricos;
+4. executar `print_config` e testes de periféricos do Croc;
+5. classificar warnings de lint e executar equivalência RTL/netlist;
+6. adicionar testes Ibex de reset, loads/stores, erro, exceção e interrupção;
+7. executar conformidade ISA para a configuração escolhida;
+8. comparar cores com mesma ISA, memória, clock e interconexão;
+9. revisar constraints com PD e depois investigar setup e limites elétricos;
+10. somente após seleção e constraints realistas, planejar fechamento físico.
+
+## Estado de armazenamento e continuidade
+
+- os diretórios `runs/` dos três experimentos LibreLane foram removidos após ocuparem
+  aproximadamente 10 GiB; as evidências textuais continuam versionadas;
+- a reorganização didática anterior está preservada no commit `7e5a853` e foi removida
+  da árvore atual pelo commit `5fec5c8`;
+- ao trocar de máquina, verificar `git status -sb`, `git log --oneline -5` e sincronizar
+  os commits antes de iniciar novo experimento;
+- não tratar conteúdos ignorados em `results/` como evidência portátil.
 
 Resultados detalhados ficam em
 [`experiments/riscv-core-qualification/evidence`](../../experiments/riscv-core-qualification/evidence/).
