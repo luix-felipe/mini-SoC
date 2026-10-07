@@ -1,0 +1,29 @@
+# Síntese oficial do mesmo picorv32_axi exercitado no teste upstream.
+DESIGN_NAME: picorv32_axi
+
+# O prefixo dir:: é resolvido a partir deste arquivo de configuração.
+# O RTL upstream permanece fora do laboratório e não é modificado.
+VERILOG_FILES:
+  - dir::../../../ip-candidates/riscv/picorv32/picorv32.v
+
+# Mesma configuração usada no testbench.v e na síntese genérica S2.
+SYNTH_PARAMETERS:
+  - COMPRESSED_ISA=1
+  - ENABLE_MUL=1
+  - ENABLE_DIV=1
+  - ENABLE_IRQ=1
+  - ENABLE_TRACE=1
+
+# 50 ns correspondem a 20 MHz. É uma meta inicial conservadora, não signoff.
+CLOCK_PORT: clk
+CLOCK_PERIOD: 50.0
+
+# SDC explícito usado tanto durante P&R quanto na análise final. Ele preserva
+# inicialmente as hipóteses do fallback para permitir uma comparação controlada.
+PNR_SDC_FILE: dir::constraints.sdc
+SIGNOFF_SDC_FILE: dir::constraints.sdc
+
+# Não sobrescrever MAX_FANOUT_CONSTRAINT: usar o valor 10 definido pelo PDK.
+pdk::sky130A:
+  scl::sky130_fd_sc_hd:
+    CLOCK_PERIOD: 50.0

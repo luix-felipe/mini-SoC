@@ -2,8 +2,9 @@
 
 **Escopo oficial:** Croc/CVE2 primeiro; Ibex como fallback.
 
-**Atividade atual — 2026-10-05:** laboratório didático curto com um RV32 pequeno antes
-de retomar o Croc. Isso não altera a seleção oficial de CPU.
+**Atualização — 2026-10-06:** o laboratório didático com um RV32 pequeno foi
+concluído. O próximo gate é retornar ao exemplo oficial do Ibex e depois ao Croc.
+Isso não altera a seleção oficial de CPU.
 
 ## O que os testes provam
 
@@ -67,20 +68,18 @@ pois criam contêineres efêmeros com dependências extras.
 
 ## Próximos gates
 
-### A. Laboratório didático imediato
+### A. Laboratório didático concluído
 
-O veículo proposto é o [PicoRV32](https://github.com/YosysHQ/picorv32), classificado
-como `UNTESTED` e usado apenas para aprendizado. Ele implementa RV32; não existe ISA
-base RISC-V de 8 bits.
+O veículo escolhido foi o [PicoRV32](https://github.com/YosysHQ/picorv32), revisão
+`ef203c2b`, agora classificado como `SMOKE-PASS` didático e usado apenas para
+aprendizado. Ele implementa RV32; não existe ISA base RISC-V de 8 bits.
 
-1. clonar o repositório oficial e registrar commit e licença;
-2. ler `README.md`, o alvo `test_ez` no `Makefile`, `testbench_ez.v` e o RTL usado;
-3. executar `make -n test_ez` e interpretar cada comando antes da execução real;
-4. executar `make test_ez` e guardar uma evidência textual pequena;
-5. identificar clock, reset, DUT, estímulos, condição de passe e término;
-6. executar um exemplo com firmware e estudar ELF/HEX, preload e halt;
-7. sintetizar diretamente com Yosys e inspecionar relatório e netlist;
-8. por último, executar um único fluxo LibreLane reutilizável até GDSII.
+Concluído no UNIC-CASS: clone/licença/revisão, leitura do alvo `test_ez`, dry run,
+teste upstream, toolchain RV32, compilação e ligação do firmware completo, preload,
+execução até `ALL TESTS PASSED.`, inferência de RAM/ROM, testbenches autochecking,
+síntese Yosys/SKY130 e um único fluxo LibreLane até GDSII. Setup/hold, antena, XOR,
+Magic/KLayout DRC e Netgen LVS passaram; slew, capacitância e fanout permanecem
+abertos. Isso encerra o desvio didático, sem selecionar o PicoRV32 para o CHIPUS.
 
 Não criar uma tag/run por etapa. Builds, ondas e bancos de dados são regeneráveis e
 devem ficar ignorados; somente comandos, revisões, resultados resumidos e limitações
@@ -102,8 +101,10 @@ entram no Git.
 
 ## Estado de armazenamento e continuidade
 
-- os diretórios `runs/` dos três experimentos LibreLane foram removidos após ocuparem
-  aproximadamente 10 GiB; as evidências textuais continuam versionadas;
+- os diretórios `runs/` anteriores de Counter, Ibex e Croc foram removidos após
+  ocuparem aproximadamente 10 GiB; as evidências textuais continuam versionadas;
+- o run didático atual do PicoRV32 ocupa cerca de 1,4 GiB, está ignorado e pode ser
+  removido depois de preservar a documentação e as capturas necessárias;
 - a reorganização didática anterior está preservada no commit `7e5a853` e foi removida
   da árvore atual pelo commit `5fec5c8`;
 - ao trocar de máquina, verificar `git status -sb`, `git log --oneline -5` e sincronizar

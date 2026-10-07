@@ -1,6 +1,6 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Portable repository context for coding agents. Last update: **2026-10-05**.
+> Portable repository context for coding agents. Last update: **2026-10-06**.
 
 ## Mission and authoritative direction
 
@@ -37,32 +37,47 @@ Read before changing the project:
 | Croc physical experiment | GDSII/DRC/LVS/antenna/setup/hold pass; electrical limits open |
 
 These physical results are `CANDIDATE`, not signoff. Detailed evidence is under
-`experiments/*/evidence/`. LibreLane `runs/` directories were deleted after consuming
-about 10 GiB; do not regenerate many stage-specific runs.
+`experiments/*/evidence/`. The previous Ibex/Croc/Counter LibreLane `runs/`
+directories were deleted after consuming about 10 GiB; do not regenerate many
+stage-specific runs.
 
 The previous broad learning reorganization can be recovered from commit `7e5a853`.
-Commit `5fec5c8` removed it from the active tree. At this hand-off, local `main` was two
-commits ahead of `origin/main`; always check `git status -sb` and
-`git log --oneline -5` before relying on that statement.
+Commit `5fec5c8` removed it from the active tree. At this hand-off, `main` points to
+the same commit as `origin/main`, while the PicoRV32 documentation is still an
+uncommitted working-tree change. Always check `git status -sb` and
+`git log --oneline -5` after moving machines.
 
-## Current activity: controlled teaching detour
+## Current activity: teaching detour completed
 
-Before returning to Croc, the user wants to understand the flow through direct,
-visible commands. The proposed teaching core is upstream PicoRV32, beginning with
-`test_ez`. It is currently `UNTESTED`, has not been cloned for this activity and is not
-a CHIPUS CPU candidate. Standard RISC-V has no 8-bit base ISA; PicoRV32 is a small RV32
-implementation. SERV may be consulted later as a bit-serial RV32 reference.
+Before returning to Croc, the user studied the flow through direct, visible commands.
+The teaching core was upstream PicoRV32, beginning with `test_ez`. Revision
+`ef203c2b0a3fb793280f5114941416c425c5b461` has a didactic
+`SMOKE-PASS`: upstream `test_ez`, standalone memory inference, initialized ROM
+synthesis, autochecking ROM simulation and an autochecking PicoRV32 + 1 KiB unified
+memory Simple System all passed. The same work was repeated in UNIC-CASS; the complete
+RV32 firmware was compiled, linked, preloaded and executed until `ALL TESTS PASSED.`.
+The SKY130 LibreLane flow also reached GDSII in one reusable run: setup/hold, antenna,
+XOR, Magic/KLayout DRC and Netgen LVS passed, while slew, capacitance and fanout remain
+open. PicoRV32 remains a teaching reference, not a CHIPUS CPU candidate. Standard
+RISC-V has no 8-bit base ISA.
 
-Proceed interactively, one meaningful command at a time:
+Completed teaching steps:
 
-1. clone the official PicoRV32 repository and record commit/license;
-2. read `README.md`, `Makefile`, `testbench_ez.v` and the RTL named by the test;
-3. run `make -n test_ez` and explain the expanded commands;
-4. only then run `make test_ez` and record concise evidence;
-5. identify DUT, clock, reset, stimulus, pass condition and termination;
-6. study a firmware example: source, toolchain, ELF/HEX, memory preload and halt;
-7. synthesize the same small design directly with Yosys and inspect report/netlist;
-8. last, run one reusable LibreLane flow to GDSII.
+1. official repository, commit and license recorded;
+2. `Makefile`, `testbench_ez.v` and core interface inspected;
+3. `make -nB test_ez` expanded and `make test_ez` reproduced;
+4. `hello.c` compiled to `hello.o` and symbols inspected;
+5. RAM and initialized ROM recognized as `$mem_v2` by Yosys;
+6. ROM and Simple System simulations passed with deterministic self-checks;
+7. toolchain RV32 installed/identified inside UNIC-CASS;
+8. complete upstream firmware linked and executed deterministically;
+9. Yosys generic and SKY130 synthesis inspected;
+10. one LibreLane tag completed RTL-to-GDSII and final checks.
+
+The complete didactic record is in `experiments/picorv32-learning/README.md` and
+`SINTESE.md`. The local `runs/picorv32-study` directory is about 1.4 GiB, ignored by
+Git and regenerable. Do not create additional stage-specific runs; preserve only the
+concise documented evidence and any deliberately selected screenshots.
 
 After this lab:
 
@@ -83,7 +98,7 @@ After this lab:
 - Generate VCD/FST only for a specific debugging question.
 - Keep builds, waveforms, EDA databases and LibreLane runs out of Git.
 - Check disk/RAM before and after heavy work (`du -sh`, `df -h`, `free -h`).
-- Do not launch a full physical run to learn a frontend-only concept.
+- Do not rerun the complete physical flow to answer a frontend-only question.
 - Track small evidence: revision, command, essential output, result and limitation.
 
 ## Engineering rules
