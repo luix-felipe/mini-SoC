@@ -1,118 +1,129 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Portable repository context for coding agents. Last update: **2026-10-06**.
+> Contexto portátil para agentes de código. Última atualização: **2026-10-12**.
 
-## Mission and authoritative direction
+## 1. Missão
 
-CHIPUS is a 32-bit RISC-V Mini-SoC targeting `sky130A`, initially with
-`sky130_fd_sc_hd`, on-chip SRAM, UART, System Timer, GPIO and an ADC digital
-interface. Croc/CVE2 remains the primary CPU candidate; Ibex is the reference and
-fallback. The system interconnect, final SRAM implementation, boot strategy and ADC
-register contract are not frozen.
+O CHIPUS é um Mini-SoC RISC-V de 32 bits para `sky130A`, inicialmente usando
+`sky130_fd_sc_hd`, SRAM on-chip, UART, timer, GPIO e interface digital para um ADC.
+O projeto termina em dezembro de 2026; a prioridade agora é integração funcional e
+física, não continuar avaliando CPUs indefinidamente.
 
-Qualify imported IP before integration. Record upstream URL, exact revision, license,
-dependencies, command, result, warnings and limitations. Prefer wrappers over edits to
-upstream RTL. Do not begin a broad AHB/APB implementation until the native Croc/OBI
-path is understood.
+Antes de modificar o projeto, leia:
 
-Read before changing the project:
+- `docs/architecture.md` — decisão arquitetural, marcos e critérios de merge;
+- `docs/firmware-flow.md` — aula do fluxo de firmware aprendida com PicoRV32;
+- `experiments/picorv32-learning/README.md` e `SINTESE.md` — evidência do laboratório.
 
-- `docs/README.md`;
-- `docs/ip-manifest.md`;
-- `docs/verification/riscv-core-test-plan.md`;
-- `docs/architecture/riscv-candidate-survey.md`;
-- the relevant `experiments/*/README.md` and `evidence/` files.
+## 2. Decisão oficial desta etapa
 
-## Proven state
+| Elemento | Escolha |
+| --- | --- |
+| CPU | CVE2 incluído no Croc |
+| Base de integração | Croc SoC |
+| Interconexão | OBI nativo do Croc |
+| Memória lógica | SRAM de 64 KiB através de wrapper |
+| Simulação da memória | modelo comportamental |
+| Memória física | macro(s) OpenRAM/SKY130 em bancos |
+| Boot/bring-up inicial | JTAG do Croc carregando firmware na SRAM |
+| Periféricos | `soc_ctrl`, UART, timer/CLINT, GPIO e depois ADC regs |
+| Tecnologia | `sky130A` + `sky130_fd_sc_hd` |
 
-| Item | Revision/status |
+Não abra trabalho paralelo de integração com PicoRV32 ou Ibex. Não crie um barramento
+AHB/APB novo. Alterar essas decisões exige bloqueio reproduzível, alternativa testada
+e decisão registrada.
+
+- PicoRV32 é laboratório didático concluído; preserve arquivos e evidências.
+- Ibex é referência/contingência e não deve distrair a integração ativa.
+- Croc/CVE2 é o único caminho de produto desta branch.
+
+## 3. Estado e cautelas
+
+| Item | Revisão/estado |
 | --- | --- |
 | Croc | `968bab17b37e88d9200a0899cb9181e42850ec87` |
-| CVE2 embedded in Croc | `53076d64c97685b1d2f5d07cd7f5cc439cf1f351` |
+| CVE2 incluído | `53076d64c97685b1d2f5d07cd7f5cc439cf1f351` |
 | Ibex | `8b8ee086aef72e0833b7f0493d9d33f1e4d3c8e2` |
-| Ibex core and CHIPUS wrapper | Verilator elaboration `PASS` |
-| Ibex Simple System | firmware, output and deterministic halt `SMOKE-PASS` |
-| Croc smoke | compile and SRAM/JTAG/UART activity; final termination `BLOCKED` |
-| Ibex physical experiment | GDSII/DRC/LVS/antenna pass; setup/electrical limits open |
-| Croc physical experiment | GDSII/DRC/LVS/antenna/setup/hold pass; electrical limits open |
+| PicoRV32 | `ef203c2b0a3fb793280f5114941416c425c5b461` |
+| PicoRV32 didático | firmware/simulação/síntese/LibreLane demonstrados |
+| Ibex Simple System | `SMOKE-PASS` com firmware e halt |
+| Croc histórico local | `BLOCKED` na terminação do `helloworld` |
+| Croc de João | `Hello World from Croc!` relatado; reprodução pendente |
+| OpenRAM/SRAM | geração avançada; DRC/LVS e integração pendentes |
+| ADC | fluxo avançado; PSRR e line regulation em caracterização |
 
-These physical results are `CANDIDATE`, not signoff. Detailed evidence is under
-`experiments/*/evidence/`. The previous Ibex/Croc/Counter LibreLane `runs/`
-directories were deleted after consuming about 10 GiB; do not regenerate many
-stage-specific runs.
+Não transforme o relato do Croc em `SMOKE-PASS` sem reproduzir revisão, comando,
+firmware, configuração, log e critério. Reutilize monitor, scoreboard, timeout e
+decoder UART de João; não crie um ambiente DV concorrente.
 
-The previous broad learning reorganization can be recovered from commit `7e5a853`.
-Commit `5fec5c8` removed it from the active tree. At this hand-off, `main` points to
-the same commit as `origin/main`, while the PicoRV32 documentation is still an
-uncommitted working-tree change. Always check `git status -sb` and
-`git log --oneline -5` after moving machines.
+Resultados físicos anteriores são `CANDIDATE`, não signoff. Não regenere várias runs
+por etapa: elas já consumiram cerca de 10 GiB anteriormente.
 
-## Current activity: teaching detour completed
+## 4. Objetivo imediato
 
-Before returning to Croc, the user studied the flow through direct, visible commands.
-The teaching core was upstream PicoRV32, beginning with `test_ez`. Revision
-`ef203c2b0a3fb793280f5114941416c425c5b461` has a didactic
-`SMOKE-PASS`: upstream `test_ez`, standalone memory inference, initialized ROM
-synthesis, autochecking ROM simulation and an autochecking PicoRV32 + 1 KiB unified
-memory Simple System all passed. The same work was repeated in UNIC-CASS; the complete
-RV32 firmware was compiled, linked, preloaded and executed until `ALL TESTS PASSED.`.
-The SKY130 LibreLane flow also reached GDSII in one reusable run: setup/hold, antenna,
-XOR, Magic/KLayout DRC and Netgen LVS passed, while slew, capacitance and fanout remain
-open. PicoRV32 remains a teaching reference, not a CHIPUS CPU candidate. Standard
-RISC-V has no 8-bit base ISA.
+O marco de hoje é reproduzir no Croc o equivalente funcional alcançado no PicoRV32:
 
-Completed teaching steps:
+1. identificar top, testbench, VIP, firmware, linker e filelist;
+2. compilar firmware C para ELF/map/HEX;
+3. confirmar ISA/ABI e endereço inicial `0x1000_0000`;
+4. elaborar o Croc;
+5. carregar a SRAM por JTAG;
+6. executar firmware no CVE2;
+7. observar UART e `CORESTATUS`;
+8. terminar automaticamente com PASS/FAIL/timeout;
+9. somente após o comando direto passar, criar um alvo Makefile curto.
 
-1. official repository, commit and license recorded;
-2. `Makefile`, `testbench_ez.v` and core interface inspected;
-3. `make -nB test_ez` expanded and `make test_ez` reproduced;
-4. `hello.c` compiled to `hello.o` and symbols inspected;
-5. RAM and initialized ROM recognized as `$mem_v2` by Yosys;
-6. ROM and Simple System simulations passed with deterministic self-checks;
-7. toolchain RV32 installed/identified inside UNIC-CASS;
-8. complete upstream firmware linked and executed deterministically;
-9. Yosys generic and SKY130 synthesis inspected;
-10. one LibreLane tag completed RTL-to-GDSII and final checks.
+Porta de saída: um comando reproduzível termina com EOC, código zero e `exit=0`.
+Não aumentar SRAM, alterar OBI nem executar LibreLane antes dessa porta.
 
-The complete didactic record is in `experiments/picorv32-learning/README.md` and
-`SINTESE.md`. The local `runs/picorv32-study` directory is about 1.4 GiB, ignored by
-Git and regenerable. Do not create additional stage-specific runs; preserve only the
-concise documented evidence and any deliberately selected screenshots.
+Depois, siga `docs/architecture.md`: consolidar DV, integrar SRAM comportamental de
+64 KiB, exercitar periféricos/ADC regs, substituir por macro SKY130/OpenRAM, fechar
+regressão/síntese e então executar integração física. UPF/DFT/MBIST vêm depois.
 
-After this lab:
+## 5. Equipe
 
-1. repeat the official Ibex Simple System with direct upstream commands;
-2. identify its top, testbench, memory, firmware and halt mechanism;
-3. return to Croc documentation/examples;
-4. diagnose the blocked Croc termination;
-5. map CVE2 instruction/data interfaces, OBI path, SRAM/boot and peripherals;
-6. resume qualification and architecture decisions.
+| Responsável | Trilha |
+| --- | --- |
+| Luiz | liderança técnica, RTL, arquitetura, síntese e integração |
+| João | DV, monitor, scoreboard, timeout, UART e regressão |
+| Luccas | PD, SRAM, macros e implementação física |
+| Carlos | AMS, ADC, modelo, caracterização e macro |
+| não atribuído | DFT, adiado até o baseline funcional |
 
-## Resource discipline
+Não invente sinais, registradores, tensão, LDO ou level shifters do ADC sem acordo com
+AMS. IHP130 e SKY130 não são tecnologias intercambiáveis.
 
-- Do not execute the complete learning plan without involving the user.
-- Prefer direct upstream commands before adding scripts or Makefile layers.
-- Use `make -n <target>` to expose unfamiliar recipes.
-- Stop at the first failure and inspect it before suggesting another command.
-- Reuse a single build/run directory; do not assign a LibreLane tag per stage.
-- Generate VCD/FST only for a specific debugging question.
-- Keep builds, waveforms, EDA databases and LibreLane runs out of Git.
-- Check disk/RAM before and after heavy work (`du -sh`, `df -h`, `free -h`).
-- Do not rerun the complete physical flow to answer a frontend-only question.
-- Track small evidence: revision, command, essential output, result and limitation.
+## 6. Regras de execução
 
-## Engineering rules
+- Trabalhe incrementalmente e envolva o usuário; um comando significativo por vez.
+- Comece pelo comando upstream direto antes de escondê-lo em script/Makefile.
+- Use `make -n <alvo>` para revelar recipes desconhecidas.
+- Pare no primeiro erro relevante e investigue a evidência.
+- Separe RTL sintetizável, testbench, firmware e produtos gerados.
+- Mantenha terceiros próximos do upstream e preserve licenças.
+- Prefira wrappers a edições invasivas.
+- Procure todas as instanciações antes de mudar uma interface.
+- Não altere silenciosamente clocks, reset, ISA, bus, larguras ou endereços.
+- Não infira 64 KiB de SRAM como flip-flops.
+- Separe modelo comportamental e macro físico por contrato comum.
+- Testes precisam de autocheck e timeout; texto de UART sozinho não prova PASS.
+- Builds, waves, logs extensos, bancos EDA e runs ficam fora do Git.
+- Use uma tag por experimento físico coerente, não uma tag por estágio.
+- Não rode P&R para responder uma dúvida de compilação ou simulação.
+- Não esconda violações relaxando constraints.
 
-- Keep synthesizable RTL separate from testbench code.
-- Preserve third-party licenses and headers.
-- Search all instantiations before changing a module interface.
-- Do not silently change clocks, reset polarity, bus widths or addresses.
-- Keep unresolved choices isolated and explicitly marked.
-- A compile is not a functional test; RTL simulation is not physical signoff.
-- Never claim `PASS`, `INTEGRATED` or signoff without reproducible evidence.
-- Use project status terms consistently: `UNTESTED`, `SMOKE-PASS`, `CANDIDATE`,
-  `INTEGRATED`, `BLOCKED`, `REJECTED`.
+## 7. Critério de conclusão
 
-For changes, report what changed, why, the command/test run, its result, what remains
-unverified and every architectural assumption. External examples are references, not
-project specifications.
+Para qualquer mudança, informe o que e por que mudou, comando/teste, resultado e
+código de saída, o que permanece sem verificação e hipóteses arquiteturais.
+
+Use `UNTESTED`, `SMOKE-PASS`, `CANDIDATE`, `INTEGRATED`, `BLOCKED` e `REJECTED`.
+Compilação não é simulação; simulação não é síntese; GDS não é signoff sem STA, DRC,
+LVS, antena e demais critérios aplicáveis.
+
+## 8. Política entre branch e `main`
+
+`AGENTS.md` e `docs/architecture.md` são direção global. Devem ter o mesmo conteúdo
+nesta branch e na `main`. Atualize-os em commit documental isolado e leve exatamente
+esse commit à outra branch por merge ou `cherry-pick`. Documentos específicos do
+PicoRV32 continuam no diretório do laboratório.
