@@ -96,6 +96,15 @@ AMS. IHP130 e SKY130 não são tecnologias intercambiáveis.
 ## 6. Regras de execução
 
 - Trabalhe incrementalmente e envolva o usuário; um comando significativo por vez.
+- Este é um projeto didático profissional conduzido por um aluno de microeletrônica.
+  Nunca entregue uma sequência de comandos para simples cópia sem explicar antes:
+  objetivo, origem da ferramenta/receita, diretório de execução, significado das
+  opções, arquivos consumidos/produzidos, resultado esperado e critério de sucesso.
+- Depois de cada comando executado pelo usuário, interprete a saída e relacione-a ao
+  hardware/software antes de apresentar o comando seguinte. O usuário deve conseguir
+  explicar o procedimento em uma reunião, não apenas reproduzi-lo.
+- Só agrupe comandos quando forem inspeções pequenas e diretamente relacionadas; se
+  introduzirem conceitos diferentes, ensine e execute um de cada vez.
 - Comece pelo comando upstream direto antes de escondê-lo em script/Makefile.
 - Use `make -n <alvo>` para revelar recipes desconhecidas.
 - Pare no primeiro erro relevante e investigue a evidência.

@@ -130,6 +130,21 @@ comando direto compreendido
           -> documentação/evidência
 ```
 
+Antes de executar qualquer comando novo, registrar e explicar:
+
+1. **por que ele é necessário** no fluxo do SoC;
+2. **de onde ele vem**: ferramenta GNU, receita upstream, script Croc ou código local;
+3. **onde deve ser executado** e por que o diretório importa;
+4. **o significado de cada opção relevante**;
+5. **quais arquivos entram e quais produtos saem**;
+6. **se ele apenas lê ou também modifica o workspace**;
+7. **qual saída comprova sucesso ou indica falha**;
+8. **como resumir o resultado tecnicamente em uma apresentação**.
+
+Após a execução, interpretar a saída antes do próximo passo. O objetivo não é fazer o
+aluno copiar uma receita: é permitir que ele reconstrua, depure e apresente o fluxo.
+Comandos diferentes só devem ser agrupados quando formarem uma única inspeção curta.
+
 Regras:
 
 1. usar primeiro o fluxo Croc original;
