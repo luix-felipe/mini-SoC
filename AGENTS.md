@@ -69,6 +69,26 @@ por etapa: elas já consumiram cerca de 10 GiB anteriormente.
 
 ## 4. Objetivo imediato
 
+### Painel de comandos — 2026-10-19
+
+Organização inspirada em `https://github.com/cmosuea-arch/RV32-multicycle`, sem
+importar seu RTL/ISA/instalador. Na branch de integração: Makefile com ajuda `##`,
+`doctor`, `list`, `tb TB=...`, `unit`, `integration`, `smoke`, `run`, `wave`,
+`regression`, `lint` e `synth`. Catálogo em `sim/tests.json`, painel em
+`sim/manage.py`; receitas antigas continuam em sw/ e sim/. Guia: docs/commands.md.
+`make` continua mostrando ajuda; `make test` continua APENAS o baseline.
+`regression` inclui SV + pyUVM + lint, sem síntese/P&R; `setup-dv` é explícito.
+`REBUILD=1` reconstrói as etapas selecionadas; usar ao trocar host/Docker.
+Logs completos por etapa e resumo da última rodada em build/, sem novas runs
+por comando. O executor exige retorno zero e marcadores específicos; interrompe
+na primeira falha. `make clean` remove somente build/, inclusive pacotes DV.
+Este painel é específico da branch até promoção do código; documentação global
+é compartilhada com main. Nenhum contrato SRAM/ADC foi congelado por essa mudança.
+Painel validado no Docker: oito testes de automação, doctor/all e regressão 7/7
+etapas PASS; comandos unit/integration/smoke/run/wave/synth passaram. Testes
+negativos comprovaram falha propagada, ferramenta ausente e bancada desconhecida.
+Não houve alteração de RTL, firmware ou TB nesta reorganização.
+
 ### Checkpoint experimental — 2026-10-19
 
 Luiz autorizou executar e organizar a integração nesta rodada. Na branch

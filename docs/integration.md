@@ -147,6 +147,13 @@ funcional fechada, regressão analógica, formal ou teste com macro física.
 
 ## 7. Comandos: origem, entradas, resultado
 
+Entrada didática preferida: `make doctor`, `make list`, `make run`, `make wave`
+e `make regression`. Ver [guia do painel](commands.md). O catálogo
+`sim/tests.json` aponta para as MESMAS receitas abaixo; os alvos antigos continuam
+válidos. `make test` permanece somente o baseline, não a regressão completa nova.
+O painel acrescenta logs de compilação/runtime e `build/summary.json` com hashes
+locais e resultado por etapa. Não altera arquitetura nem critérios dos testbenches.
+
 Executar na raiz de `mini-SoC`, no Docker `chipus/unic-cass-tools:1.1.0-riscv`.
 Receitas em `sim/integration.mk`, incluídas pelo Makefile raiz. `make -nB <alvo>`
 mostra os comandos sem executar. Trocar host/Docker exige reconstruir com `-B`:

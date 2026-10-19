@@ -1,5 +1,10 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
+> **Organização operacional — 2026-10-19:** a branch de integração ganhou um painel
+> de comandos inspirado no RV32-multicycle. Ver [commands.md](commands.md):
+> `run`, `wave`, seleção de TB, grupos e regressão, preservando os alvos anteriores.
+> Mudança apenas de automação/documentação, sem alterar CPU, RTL, mapa ou interfaces.
+
 > **Checkpoint experimental — 2026-10-19:** na branch
 > `feature/soc-integration-bringup`, foi implementado um `chipus_soc` adicional:
 > PicoRV32 + subsystem nativo + bridge SRAM + registradores ADC, com modelos
