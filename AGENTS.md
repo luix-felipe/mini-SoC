@@ -1,16 +1,18 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Contexto portátil para agentes de código. Última atualização: **2026-10-12**.
+> Contexto portátil para agentes de código. Última atualização: **2026-10-19**.
 
 ## 1. Missão
 
 O CHIPUS é um Mini-SoC RISC-V de 32 bits para `sky130A`, inicialmente usando
-`sky130_fd_sc_hd`, SRAM on-chip, UART, timer, GPIO e interface digital para um ADC.
+`sky130_fd_sc_hd`, SRAM on-chip e ADC como periférico prioritário. UART, timer e GPIO
+permanecem no escopo histórico, sujeitos ao alinhamento atual.
 O projeto termina em dezembro de 2026; a prioridade agora é integração funcional e
 física, não continuar avaliando CPUs indefinidamente.
 
 Antes de modificar o projeto, leia:
 
+- `README.md` — estrutura atual e entrada única dos comandos;
 - `docs/architecture.md` — decisão arquitetural, marcos e critérios de merge;
 - `docs/firmware-flow.md` — aula do fluxo de firmware aprendida com PicoRV32;
 - `experiments/picorv32-learning/README.md` e `SINTESE.md` — evidência do laboratório.
@@ -19,23 +21,28 @@ Antes de modificar o projeto, leia:
 
 | Elemento | Escolha |
 | --- | --- |
-| CPU | CVE2 incluído no Croc |
-| Base de integração | Croc SoC |
-| Interconexão | OBI nativo do Croc |
-| Memória lógica | SRAM de 64 KiB através de wrapper |
+| CPU | PicoRV32, conforme atualização do grupo recebida em 2026-10-15 |
+| Base de integração | sistema local PicoRV32 e exemplos upstream; estudar `picosoc/` |
+| Interconexão | interface nativa no laboratório; barramento final pendente |
+| Memória lógica | 4 KiB comportamentais atuais; capacidade final depende da macro e do firmware |
 | Simulação da memória | modelo comportamental |
-| Memória física | macro(s) OpenRAM/SKY130 em bancos |
-| Boot/bring-up inicial | JTAG do Croc carregando firmware na SRAM |
-| Periféricos | `soc_ctrl`, UART, timer/CLINT, GPIO e depois ADC regs |
+| Memória física | macro SRAM em integração experimental por Lucas Marcos; DRC/LVS pendentes |
+| Boot/bring-up inicial | HEX por preload no laboratório; boot do produto pendente |
+| Periférico prioritário | ADC; contrato digital a alinhar com Lucas e AMS |
 | Tecnologia | `sky130A` + `sky130_fd_sc_hd` |
 
-Não abra trabalho paralelo de integração com PicoRV32 ou Ibex. Não crie um barramento
-AHB/APB novo. Alterar essas decisões exige bloqueio reproduzível, alternativa testada
-e decisão registrada.
+Este alinhamento substitui Croc/CVE2 + OBI de 2026-10-12, seguindo a recomendação do
+professor Josias relatada pelo usuário. Não impor OBI/JTAG nem adotar Wishbone/Caravel
+apenas pela existência de um exemplo.
 
-- PicoRV32 é laboratório didático concluído; preserve arquivos e evidências.
-- Ibex é referência/contingência e não deve distrair a integração ativa.
-- Croc/CVE2 é o único caminho de produto desta branch.
+- PicoRV32 é a base adotada; preservar o laboratório e ampliar testes incrementalmente.
+- Croc/CVE2 e Ibex ficam como referências históricas, sem integração ativa neste plano.
+- `picoRV32_caravel` foi clonado em `ip-candidates/socs/picoRV32_caravel`, revisão
+  `542aeb2cf1f6e0ca1b4d414eb104ac9b5b607fde`; não integrado ao CHIPUS.
+  SoC completo `UNTESTED`; revisão e dois defeitos de ACK reproduzidos no árbitro
+  isolado estão em `docs/architecture.md`, seção 3.1. Há também conflito de reset,
+  testes inconsistentes e dependências ausentes; não copiar o conjunto diretamente.
+- Os 64 KiB permanecem como referência histórica, não capacidade final já integrada.
 
 ## 3. Estado e cautelas
 
@@ -45,40 +52,56 @@ e decisão registrada.
 | CVE2 incluído | `53076d64c97685b1d2f5d07cd7f5cc439cf1f351` |
 | Ibex | `8b8ee086aef72e0833b7f0493d9d33f1e4d3c8e2` |
 | PicoRV32 | `ef203c2b0a3fb793280f5114941416c425c5b461` |
-| PicoRV32 didático | firmware/simulação/síntese/LibreLane demonstrados |
+| PicoRV32 didático | regressão limpa e reproduzível: memória + firmware + CPU; síntese/LibreLane demonstrados |
 | Ibex Simple System | `SMOKE-PASS` com firmware e halt |
 | Croc histórico local | `BLOCKED` na terminação do `helloworld` |
 | Croc de João | `Hello World from Croc!` relatado; reprodução pendente |
-| OpenRAM/SRAM | geração avançada; DRC/LVS e integração pendentes |
-| ADC | fluxo avançado; PSRR e line regulation em caracterização |
+| OpenRAM/SRAM | importação OpenROAD e conexão ao somador atribuídas a Lucas; DRC/LVS pendentes |
+| ADC | prioridade confirmada; reunião Luiz/Lucas e contrato AMS pendentes |
 
-Não transforme o relato do Croc em `SMOKE-PASS` sem reproduzir revisão, comando,
-firmware, configuração, log e critério. Reutilize monitor, scoreboard, timeout e
-decoder UART de João; não crie um ambiente DV concorrente.
+Não transforme relatos externos em `SMOKE-PASS` sem revisão, comando, configuração,
+log e critério. Reutilize o trabalho de DV da equipe quando aplicável. O teste upstream
+PicoRV32 relatado em 2026-10-06 difere da configuração RV32I local, sem M/C/IRQ;
+nenhum dos dois demonstra cobertura completa da ISA.
 
 Resultados físicos anteriores são `CANDIDATE`, não signoff. Não regenere várias runs
 por etapa: elas já consumiram cerca de 10 GiB anteriormente.
 
 ## 4. Objetivo imediato
 
-O marco de hoje é reproduzir no Croc o equivalente funcional alcançado no PicoRV32:
+Estrutura organizada em 2026-10-19 conforme os PDFs recebidos em docs/:
+`sw/common/` e `sw/tests/` contêm software; `rtl/` contém fontes digitais locais;
+`sim/tb/`, `sim/models/` e `sim/filelists/` organizam a simulação; `flow/synth/`
+e `flow/pnr/` reservam síntese lógica e física. A raiz inclui as receitas de
+`sw/Makefile` e `sim/Makefile`. `sim/run.sh` salva logs sem esconder falhas.
+IPs permanecem nos clones upstream; `IP_CANDIDATES_DIR` pode apontar para outro
+workspace/worktree. Builds e ondas permanecem exclusivamente em `build/`.
+A memória de 4 KiB ainda é `rtl/memory/simple_memory.sv`; não há macro integrada
+nem alvo de síntese do SoC com macros. Não confundir pastas reservadas com RTL pronto.
 
-1. identificar top, testbench, VIP, firmware, linker e filelist;
-2. compilar firmware C para ELF/map/HEX;
-3. confirmar ISA/ABI e endereço inicial `0x1000_0000`;
-4. elaborar o Croc;
-5. carregar a SRAM por JTAG;
-6. executar firmware no CVE2;
-7. observar UART e `CORESTATUS`;
-8. terminar automaticamente com PASS/FAIL/timeout;
-9. somente após o comando direto passar, criar um alvo Makefile curto.
+O laboratório atingiu `SMOKE-PASS didático` e é a base de avanço PicoRV32 atual.
+Sua regressão completa é `make test`; a reconstrução de auditoria é `make -B test`.
+O ambiente usa `docker/Dockerfile`, que deriva
+`chipus/unic-cass-tools:1.1.0-riscv` da imagem oficial e adiciona GCC/binutils
+RISC-V. Em 2026-10-13: 80 palavras, `tohost=1`, 386 ciclos, sem aviso de preload e
+`exit=0`. Um VCD de 144 KiB também foi gerado.
 
-Porta de saída: um comando reproduzível termina com EOC, código zero e `exit=0`.
-Não aumentar SRAM, alterar OBI nem executar LibreLane antes dessa porta.
+Próximas atividades de Luiz:
 
-Depois, siga `docs/architecture.md`: consolidar DV, integrar SRAM comportamental de
-64 KiB, exercitar periféricos/ADC regs, substituir por macro SKY130/OpenRAM, fechar
-regressão/síntese e então executar integração física. UPF/DFT/MBIST vêm depois.
+1. mapear `picosoc/`: CPU, decode, interface nativa, SRAM, SPI, UART e `iomem`;
+2. reproduzir testes upstream de instruções e registrar parâmetros/flags;
+3. testar FAIL deliberado, acesso não mapeado, reset em execução, instrução ilegal e handshake;
+4. discutir com Lucas e AMS o contrato digital do ADC e a escolha de conexão;
+5. demonstrar CPU + modelo ADC por firmware com autocheck e timeout.
+
+Lucas Marcos deve importar a macro SRAM no OpenROAD e ligá-la ao somador funcional,
+mesmo com pendências DRC/LVS, como experimento. Enviará logs a Daniel Ferrão e
+Otávio; ambos revisarão os erros. Daniel alinhará prioridades com Lucas e Otávio.
+Não considerar reuniões, envios ou revisões concluídos sem evidência.
+
+Importação experimental não significa SRAM fisicamente qualificada. DFFRAM do
+Caravel não substitui automaticamente a macro OpenRAM. Adaptar o wrapper à latência
+real e testar byte enables. UPF/DFT/MBIST vêm após baseline funcional.
 
 ## 5. Equipe
 
@@ -86,8 +109,9 @@ regressão/síntese e então executar integração física. UPF/DFT/MBIST vêm d
 | --- | --- |
 | Luiz | liderança técnica, RTL, arquitetura, síntese e integração |
 | João | DV, monitor, scoreboard, timeout, UART e regressão |
-| Luccas | PD, SRAM, macros e implementação física |
+| Lucas Marcos | SRAM, importação OpenROAD, conexão ao somador e logs DRC/LVS |
 | Carlos | AMS, ADC, modelo, caracterização e macro |
+| Daniel Ferrão + Otávio | revisão DRC/LVS; Daniel alinha prioridades com Lucas e Otávio |
 | não atribuído | DFT, adiado até o baseline funcional |
 
 Não invente sinais, registradores, tensão, LDO ou level shifters do ADC sem acordo com

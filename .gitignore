@@ -1,17 +1,17 @@
-# Windows alternate data stream metadata materialized by WSL/copies
+# Metadados do Windows materializados por WSL ou cópias
 *:Zone.Identifier
 
-# Local configuration that may contain machine-specific values or credentials
+# Configurações locais que podem conter valores específicos da máquina
 .env
 .env.*
 !.env.example
 
-# Generated simulations, reports and implementation runs
-/results/*
-!/results/.gitkeep
+# Todos os artefatos gerados devem ficar neste diretório
+/build/
 
-# Generated flattened source tree for the LibreLane frontend
-/flow/src/
-/flow/croc-src/
-/flow/runs/
+# Resultados regeneráveis do laboratório anterior preservado como referência
 /experiments/picorv32-learning/runs/
+
+# Cache de scripts Python
+__pycache__/
+*.pyc

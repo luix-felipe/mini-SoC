@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Runtime da simulação, chamado pelas receitas de sim/Makefile.
+# pipefail garante que tee não transforme um FAIL do vvp em sucesso.
+set -euo pipefail
+
+if (( $# < 2 )); then
+    echo "Uso: bash sim/run.sh <memory|system> <arquivo.vvp> [plusargs]" >&2
+    exit 2
+fi
+simulation_name="$1"
+simulation_program="$2"
+shift 2
+case "$simulation_name" in
+    memory|system) ;;
+    *) echo "[ERRO] Teste desconhecido: $simulation_name" >&2; exit 2 ;;
+esac
+
+mkdir -p build/logs
+"${VVP:-vvp}" -N "$simulation_program" "$@" 2>&1 |
+    tee "build/logs/${simulation_name}.log"

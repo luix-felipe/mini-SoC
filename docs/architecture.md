@@ -1,358 +1,317 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
-> Documento de decisão e execução atualizado em **2026-10-12**.
->
-> Este é o roteiro técnico oficial desta branch. O laboratório PicoRV32 permanece
-> preservado como evidência didática, mas não define a arquitetura do produto.
+> Atualização recebida e registrada em **2026-10-15**. A data da reunião não foi
+> informada. Este alinhamento substitui a direção Croc/CVE2 + OBI registrada em
+> 2026-10-12. Os experimentos anteriores permanecem como evidência histórica.
 
-## 1 — Decisão arquitetural firmada
+## 1 — Decisões alinhadas
 
-O projeto não seguirá mais com PicoRV32, Ibex e Croc como três alternativas sendo
-desenvolvidas em paralelo. A linha ativa de integração é:
-
-| Elemento | Decisão atual |
+| Elemento | Situação atual |
 | --- | --- |
-| CPU | CVE2 incluído no Croc |
-| Base do SoC | Croc, reutilizando sua integração existente |
-| Interconexão | OBI nativo do Croc |
-| Memória lógica | SRAM de 64 KiB atrás de um wrapper tecnológico |
-| Memória para RTL/DV | modelo comportamental, com byte enables e latência definida |
-| Memória física | um ou mais macros OpenRAM/SKY130, organizados em bancos |
-| Carga inicial de firmware | JTAG/debug do Croc carregando a SRAM |
-| Software | firmware bare-metal compilado para ELF e convertido para HEX |
-| Periféricos iniciais | `soc_ctrl`, UART, timer/CLINT e GPIO existentes no Croc |
-| ADC | registradores digitais e modelo comportamental antes do macro AMS |
-| Tecnologia | `sky130A`, inicialmente com `sky130_fd_sc_hd` |
-| Verificação | teste autochecking, timeout, UART e código explícito de término |
-| Implementação física | somente após a regressão funcional integrada passar |
+| Processador | PicoRV32, adotado conforme relato do grupo e recomendação do professor Josias |
+| Principal periférico | ADC; sua integração tem prioridade |
+| Base funcional existente | `rtl/picorv32_system.sv`, firmware RV32I e memória comportamental de 4 KiB |
+| Estudo de integração | `picosoc/` upstream: decode, interface nativa, UART e memória |
+| Barramento final | a definir após análise; interface nativa em uso no laboratório |
+| SRAM física | Lucas Marcos prossegue com importação experimental de macro no OpenROAD |
+| DRC/LVS da SRAM | pendentes; revisão dos logs por Daniel Ferrão e Otávio |
+| Tecnologia | `sky130A`, inicialmente `sky130_fd_sc_hd` |
+| Boot do laboratório | preload do HEX pelo testbench, execução a partir de zero |
+| Boot do produto | pendente; SPI/XIP e Caravel são referências, não escolhas adotadas |
+| Outros periféricos | UART, timer e GPIO: escopo a reavaliar frente à prioridade do ADC |
 
-Essa decisão substitui a proposta anterior de manter CPU, OBI e boot indefinidamente
-abertos. Uma mudança futura exige um bloqueio técnico reproduzível, uma alternativa
-testada e uma decisão registrada.
+PicoRV32 é a base adotada; a validação continua por configuração e teste. Croc/CVE2
+e Ibex ficam como referências históricas, sem integração ativa neste plano. OBI e
+JTAG do Croc deixam de ser requisitos. Os 64 KiB são referência histórica de
+capacidade; a organização final depende da macro e das necessidades de firmware.
 
-### 1.1 Arquitetura usada
+## 2 — Evidências e limites
 
-```text
-                         +----------------------+
-                         |      CVE2 / RV32     |
-                         |  dentro do Croc SoC  |
-                         +----+------------+----+
-                              | instr.     | dados
-                              +------+-----+
-                                     |
-                              interconexão OBI
-                                     |
-             +-----------------------+-----------------------+
-             |                       |                       |
-      +------v-------+       +-------v--------+       +------v-------+
-      | SRAM 64 KiB  |       | periféricos   |       | user_domain |
-      | via wrapper  |       | Croc          |       | ADC regs +  |
-      | tecnológico  |       | ctrl/UART/    |       | modelo AMS  |
-      +--------------+       | timer/GPIO    |       +--------------+
-                             +----------------+
-
-   desenvolvimento/bring-up: JTAG -> SRAM -> CVE2 -> firmware -> EOC/UART
-```
-
-O CHIPUS adapta o Croc por wrappers e parâmetros. O RTL de terceiros não será copiado
-para `mini-SoC/rtl/` nem reescrito para parecer mais simples. A fonte oficial continua
-em `ip-candidates/socs/croc`, com URL, revisão e licença preservadas.
-
-### 1.2 Papel dos demais núcleos
-
-- **PicoRV32:** laboratório didático concluído e preservado; não é a CPU do CHIPUS.
-- **Ibex:** referência técnica e contingência; não terá integração paralela.
-- **CVE2/Croc:** único caminho de produto ativo nesta etapa.
-
-## 2 — Estado das evidências
-
-| Projeto | Revisão registrada |
-| --- | --- |
-| Croc | `968bab17b37e88d9200a0899cb9181e42850ec87` |
-| CVE2 incluído pelo Croc | `53076d64c97685b1d2f5d07cd7f5cc439cf1f351` |
-| Ibex | `8b8ee086aef72e0833b7f0493d9d33f1e4d3c8e2` |
-| PicoRV32 | `ef203c2b0a3fb793280f5114941416c425c5b461` |
-| NoX | `bb724edabec71ce1db125da53c98c1deed7e8a08` |
-
-| Item | Estado de trabalho | Observação |
+| Item | Evidência | Limitação |
 | --- | --- | --- |
-| PicoRV32 didático | `SMOKE-PASS` | firmware RV32I executou e terminou com `tohost=1` |
-| Ibex Simple System | `SMOKE-PASS` | firmware, mensagem e halt determinístico reproduzidos |
-| Croc no histórico local | `BLOCKED` | houve atividade de JTAG/SRAM/UART, mas o teste não terminou corretamente |
-| Croc executado por João | reprodução pendente | foi relatado `Hello World from Croc!`; faltam importar comando, revisão, firmware e log |
-| SRAM OpenRAM | `CANDIDATE` | geração avançou; DRC, LVS, vistas e integração ainda precisam ser comprovados |
-| ADC | `CANDIDATE` AMS | fluxo avançou; PSRR e line regulation estão em caracterização |
+| PicoRV32 upstream | revisão `ef203c2b0a3fb793280f5114941416c425c5b461`; `ALL TESTS PASSED.` relatado no Docker em 2026-10-06 | repetir com configuração e instruções registradas; sem cobertura completa da ISA |
+| Sistema local RV32I | 2026-10-13: 80 palavras, `tohost=1`, 386 ciclos, `exit=0` | caminho dirigido, M/C/IRQ desabilitados |
+| Memória local | palavra completa, byte strobes e última palavra passaram | RAM comportamental de 4 KiB, não macro SRAM |
+| Regressão | `make test`; auditoria `make -B test` | falhas dirigidas, reset em execução e protocolo ainda pendentes |
+| Waveform | VCD de 144 KiB gerado com PASS | geração não comprova revisão visual ou cobertura |
+| Síntese/layout anteriores | evidências em `experiments/picorv32-learning/` | configuração distinta; violações elétricas permanecem, sem signoff |
+| SRAM OpenRAM | integração experimental autorizada pelo grupo | DRC/LVS ainda pendentes |
+| ADC | prioridade confirmada | contrato digital e integração CPU pendentes |
+| `picoRV32_caravel` | clonado e revisado em 2026-10-15; revisão `542aeb2cf1f6e0ca1b4d414eb104ac9b5b607fde` | SoC completo `UNTESTED`; dois defeitos de ACK reproduzidos no árbitro isolado |
 
-O relato de sucesso do Croc só muda para `SMOKE-PASS` nesta branch depois que o mesmo
-ambiente for identificado e reproduzido. Não deve ser criado um segundo ambiente DV
-concorrente antes de obter o trabalho já realizado por João.
+Organização atualizada em 2026-10-19: `sw/` para firmware, `sim/` para testes,
+modelos e listas, `rtl/memory/` para memória local e `flow/synth/`/`flow/pnr/`
+para preparação dos fluxos. Ver [README da raiz](../README.md). O Makefile mantém
+os alvos existentes; a mudança de diretórios não altera ISA, mapa ou reset.
 
-O Croc já fornece CVE2, OBI, bancos de SRAM via `tc_sram_impl`, boot ROM, JTAG,
-`soc_ctrl`, UART, GPIO, CLINT, timer, `user_domain`, testbench e infraestrutura de
-firmware. Sua configuração padrão possui apenas 4 KiB de SRAM; o aumento para 64 KiB
-será feito depois do fluxo original passar.
+Ambiente: `chipus/unic-cass-tools:1.1.0-riscv`, construído por `docker/Dockerfile`.
+O fluxo C/assembly → ELF → HEX → simulação está em [firmware-flow.md](firmware-flow.md).
 
-## 3 — Boot e término da simulação
+## 3 — Referências de integração
 
-O primeiro sistema integrado usa o mecanismo existente:
+O PicoSoC upstream usa a interface nativa `mem_valid/mem_ready` para acessar SRAM,
+controlador SPI e UART, e expõe `iomem` para periféricos externos. O GPIO fica nos
+tops de FPGA. O firmware executa da flash; a SRAM serve de scratchpad. Seus
+testbenches mostram UART e terminam por tempo, sem o autocheck do nosso sistema.
+
+Ler, no clone `ip-candidates/riscv/picorv32`: `picosoc/README.md`, `picosoc.v`,
+`simpleuart.v`, `hx8kdemo.v`, `start.s`, `sections.lds`, `hx8kdemo_tb.v`
+e `Makefile`. Mapear decode, resposta e handshake antes de escolher um barramento.
+
+A referência [picoRV32_caravel](https://github.com/dblimbrick/picoRV32_caravel)
+usa `picorv32_wb`, decode Wishbone, CF_UART e DFFRAM512x32 de 2 KiB. Separa
+arbitragem e memória no wrapper Caravel. Consultar
+[`picorv32_soc.v`](https://github.com/dblimbrick/picoRV32_caravel/blob/main/verilog/rtl/picorv32_soc.v)
+e [`memory_macro.v`](https://github.com/dblimbrick/picoRV32_caravel/blob/main/verilog/rtl/memory_macro.v).
+
+DFFRAM é baseada em flip-flops; não equivale à macro SRAM OpenRAM. Wishbone,
+Caravel e essa memória não foram adotados. Antes de reutilizar o RTL, testar
+latência de leitura versus acknowledge, arbitragem CPU/acesso externo, byte
+enables, reset e acesso inválido. O README não substitui evidência funcional.
+
+### 3.1 — Revisão do clone PicoRV32 Caravel em 2026-10-15
+
+- Origem: https://github.com/dblimbrick/picoRV32_caravel.git
+- Clone: `ip-candidates/socs/picoRV32_caravel`, obtido com `git clone --depth 1`.
+- Revisão: `542aeb2cf1f6e0ca1b4d414eb104ac9b5b607fde`.
+- Espaço observado: aproximadamente 827 MiB, incluindo 114 MiB de `.git`,
+  339 MiB de `signoff/` e 174 MiB de `spef/`. São arquivos upstream existentes;
+  nenhuma run física nova foi gerada.
+- Licença raiz: Apache-2.0; `picorv32.v` preserva o cabeçalho ISC.
+  Conferir separadamente as licenças das dependências antes de redistribuir.
+- Estado: clonado e revisado; simulação completa ainda `UNTESTED`.
+  Dois problemas do árbitro foram reproduzidos em diagnóstico isolado.
+- Não houve modificação do RTL upstream ou integração no top CHIPUS.
+
+A hierarquia efetivamente lida é:
 
 ```text
-fontes C/assembly -> ELF/map -> HEX -> JTAG -> SRAM em 0x1000_0000
-                                      |
-                                      v
-                       boot ROM -> CVE2 -> firmware
-                                      |
-                                      v
-                              UART + CORESTATUS
+user_project_wrapper
+├── picorv32_soc
+│   ├── picorv32_wb → CPU + adaptador Wishbone
+│   ├── decode e multiplexador de respostas
+│   ├── CF_UART_WB → dependência externa
+│   └── gpio_data → registrador placeholder
+├── memory_macro → arbitragem CPU / mestre externo Caravel
+└── DFFRAM512x32 → dependência externa
 ```
 
-JTAG é o mecanismo de desenvolvimento e bring-up desta entrega. Não será iniciado
-agora um bootloader novo. Um boot autônomo pode ser decidido depois do marco
-CPU + SRAM + periférico, sem bloquear a integração atual.
+| Área | Arquivo no clone | O que aproveitar como referência |
+| --- | --- | --- |
+| Barramento | `verilog/rtl/picorv32_soc.v:120` | seleção por faixa, encaminhamento de endereço/dados/strobes e retorno de dados/ack |
+| Adaptador de CPU | `verilog/rtl/picorv32.v:2815` | interface `picorv32_wb`; preferir a versão upstream já presente em nosso clone oficial |
+| Memória | `verilog/rtl/memory_macro.v:71` | separação da arbitragem e contrato de portas; handshake atual precisa de correção |
+| Macros no top | `verilog/rtl/user_project_wrapper.v:98` | instanciar lógica, memória e SoC separadamente com conexões explícitas |
+| Periférico | `verilog/rtl/picorv32_soc.v:165` | adaptar barramento ao bloco UART; caminho semelhante pode servir para um wrapper ADC |
+| Registradores | `verilog/rtl/picorv32_soc.v:208` | exemplo mínimo de readback/reset; GPIO não é implementação completa |
+| Fluxo físico | `openlane/user_project_wrapper/config.json` | associação de instâncias a LEF/GDS/Liberty/netlist/SPEF e conexões de alimentação |
+| Testes | `verilog/dv/cocotb/user_proj_tests/dffram_programming/` | ideia de padrões, leitura de retorno e sobrescrita; código não comprova a cobertura anunciada |
 
-O teste só passa quando há simultaneamente:
+O barramento é um decode simples de um mestre CPU para memória/UART/GPIO, não uma
+matriz geral de interconexão. `cyc` e `stb` marcam a solicitação; `we` distingue
+escrita; `sel[3:0]` seleciona bytes; `ack` confirma a transferência. A
+[especificação Wishbone Classic](https://wishbone-interconnect.readthedocs.io/en/latest/03_classic.html#handshaking-protocol)
+descreve a amostragem da confirmação na borda de clock. Os endereços-base são
+escolhas deste projeto, não endereços impostos pela ISA RISC-V.
 
-1. ausência de timeout;
-2. mensagem ou atividade esperada na UART;
-3. fim de execução no `CORESTATUS`;
-4. código de retorno zero;
-5. processo de simulação retornando `exit=0` somente no sucesso.
+**Problemas e limites encontrados**
 
-## 4 — Método didático de execução
+1. **Reset invertido no wrapper:** `user_project_wrapper.v:101,149` conecta
+   `wb_rst_i` diretamente a `rst_n`. Os submódulos usam reset ativo baixo;
+   `picorv32_soc.v:92` ainda inverte esse sinal para `picorv32_wb`, cujo reset
+   é ativo alto. A cadeia atual conflita com o reset convencional ativo alto Caravel.
+2. **ACK externo sem concessão:** `memory_macro.v:96` gera ACK por
+   `stb && cyc`, sem exigir `ext_access`. Mesmo perdendo a memória para a CPU,
+   o acesso externo recebe confirmação. Reproduzido no diagnóstico abaixo.
+3. **ACK externo fora da faixa:** a mesma equação confirma endereço não mapeado
+   mesmo com `mem_en=0`. Reproduzido com endereço `0x30000000`.
+4. **Latência da memória não modelada no ACK da CPU:**
+   `picorv32_soc.v:187` confirma memória diretamente por `mem_access`.
+   Para SRAM síncrona, validar o instante do dado versus a confirmação; não há
+   sinal de resposta/ready vindo da macro. As leituras externas também capturam
+   `mem_rdata` na borda de clock. A macro real precisa fazer parte desse teste.
+5. **GPIO parcial:** o registrador não aplica `gpio_sel` às escritas; toda a janela
+   de 4 KiB retorna o mesmo registro. Ele não dirige os pinos GPIO gerais, mantidos
+   como entradas. É referência de estrutura, não GPIO completo.
+6. **IRQ e trap:** UART é ligada a `irq`, mas `ENABLE_IRQ` permanece no padrão
+   zero; `trap` fica desconectado. A presença dos fios não comprova interrupção funcional.
+7. **Endereço não mapeado da CPU:** não há ACK nem tratamento explícito de erro;
+   pode aguardar indefinidamente. Definir contrato e timeout antes de integrar ADC.
+8. **Testes DFFRAM inconsistentes:** usam base `0x30000000`, mas o wrapper passa
+   o endereço sem tradução ao árbitro que aceita `0..0x7ff`. Chamam 512×32 bits de
+   8 KiB, embora sejam 2 KiB; marcam `0x1f8` como última palavra, quando seria
+   `0x7fc`; escrevem sempre `sel=0xf`, sem testar bytes como anunciado.
+   Esperam borda de descida de ACK mantendo a requisição, em vez de verificar
+   `cyc && stb && ack` na borda do clock. Os nomes `wb_*` usados no teste também
+   precisam ser conferidos contra as portas `wbs_*` do wrapper.
+9. **DV herdado do template:** testes de contador ainda constam da regressão.
+   `hello_world_uart.c` configura a UART de gerenciamento Caravel, não a CF_UART
+   do nosso CPU usuário. Um sucesso desse teste não comprova execução no PicoRV32 usuário.
+10. **Dependências e montagem incompletas no clone:** `ip/dependencies.json` fixa
+    DFFRAM512x32 v1.0.1 e CF_UART v2.0.1, mas seus arquivos não são entregues no clone.
+    A configuração de síntese também referencia CF_IP_UTIL. `uprj_netlists.v`
+    não inclui todos os novos módulos, e `design_info.yaml` tem caminhos da máquina
+    do autor. O `make setup` instala uma infraestrutura Caravel/PDK/DV extensa;
+    não foi executado nesta análise.
+11. **Core diferente do nosso upstream:** comparação dos arquivos revelou alterações,
+    inclusive diferenças na decodificação de FENCE. Reutilizar o core oficial já
+    rastreado em `ip-candidates/riscv/picorv32`; não substituir pela cópia do exemplo.
 
-Cada marco ensina apenas o necessário para produzir um entregável:
+**Diagnóstico isolado executado**
+
+Icarus do host: 13.0 devel, `s20221226-498-g52d049b51`. Um TB temporário instanciou
+apenas `memory_macro.v`, sem modelo de macro e sem ambiente Caravel. Compilação com
+`iverilog -g2012 -s tb`, execução com `vvp -N`. Entradas de memória eram constantes;
+o diagnóstico verifica seleção/ACK, não integridade ou timing de leitura.
 
 ```text
-comando direto compreendido
-          -> execução manual aprovada
-          -> alvo Makefile curto
-          -> regressão autochecking
-          -> documentação/evidência
+CPU_BUSY: ack=1 mem_en=1 mem_addr=1 ext_grant=0
+UNMAPPED: ack=1 mem_en=0 ext_grant=0
+DIAGNOSTIC: 2 false-ack scenarios reproduced; not a design PASS
 ```
 
-Antes de executar qualquer comando novo, registrar e explicar:
+O diagnóstico terminou com código zero porque reproduziu os dois defeitos esperados.
+Isso não é aprovação do árbitro nem smoke do SoC.
 
-1. **por que ele é necessário** no fluxo do SoC;
-2. **de onde ele vem**: ferramenta GNU, receita upstream, script Croc ou código local;
-3. **onde deve ser executado** e por que o diretório importa;
-4. **o significado de cada opção relevante**;
-5. **quais arquivos entram e quais produtos saem**;
-6. **se ele apenas lê ou também modifica o workspace**;
-7. **qual saída comprova sucesso ou indica falha**;
-8. **como resumir o resultado tecnicamente em uma apresentação**.
+Uma verificação de elaboração, sem gerar executável, também foi executada na raiz
+do clone:
 
-Após a execução, interpretar a saída antes do próximo passo. O objetivo não é fazer o
-aluno copiar uma receita: é permitir que ele reconstrua, depure e apresente o fluxo.
-Comandos diferentes só devem ser agrupados quando formarem uma única inspeção curta.
+```bash
+iverilog -g2012 -t null -s picorv32_soc \
+  verilog/rtl/picorv32.v verilog/rtl/picorv32_soc.v
+```
 
-Regras:
+Resultado: `Unknown module type: CF_UART_WB`, código 2. Isso confirma que os dois
+arquivos não bastam e que a dependência UART precisa ser obtida antes do smoke
+integrado. A elaboração completa está bloqueada por dependências neste clone;
+a simulação end-to-end permanece não executada. Nenhum setup Caravel, síntese,
+DRC ou LVS foi executado nesta revisão.
 
-1. usar primeiro o fluxo Croc original;
-2. reutilizar monitor, scoreboard, timeout e UART decoder de João;
-3. preferir wrappers e parâmetros a alterações invasivas;
-4. não criar um barramento AHB/APB novo;
-5. não inferir 64 KiB como flip-flops;
-6. separar modelo comportamental de memória e macro físico;
-7. terminar toda simulação por autocheck ou timeout;
-8. não executar P&R para diagnosticar RTL ou firmware;
-9. usar uma tag por experimento físico coerente, não uma tag por etapa;
-10. classificar warnings em vez de relaxar constraints para escondê-los.
+**Aplicação ao CHIPUS**
 
-## 5 — Plano de avanço por marcos
+- Para compreender a conexão do ADC, usar como referência a sequência
+  CPU → decode → registradores do periférico → dado/ACK. O contrato AMS ainda define
+  conversão, largura, clocks e controle/status; nenhum endereço ADC foi alocado.
+- Comparar interface nativa atual e Wishbone com um periférico pequeno.
+  Wishbone já tem adaptador no PicoRV32 oficial; não precisamos escrever outro.
+- Preservar a separação wrapper/controlador/macro para a SRAM de Lucas. Capacidade,
+  portas, máscaras e latência devem vir de sua macro, não da DFFRAM do exemplo.
+- Estudar LEF/GDS/Liberty/SPEF e alimentação com Lucas, adaptando ao nosso fluxo
+  LibreLane. As opções que desligam linter/checks no exemplo não são critérios
+  aceitáveis de aprovação do CHIPUS.
+- Esta análise sustenta usar a organização como referência; a cópia direta do
+  conjunto fica impedida pelos problemas funcionais e dependências identificados.
 
-### Marco 0 — Preservar o laboratório PicoRV32
+## 4 — Tarefas atribuídas no alinhamento
 
-**Situação:** concluído.
+| Responsável | Tarefa | Entregável |
+| --- | --- | --- |
+| Luiz Felipe Souza da Silva | investigar PicoSoC e barramentos | mapa de instâncias, decode, handshake e conexão possível do ADC |
+| Luiz Felipe Souza da Silva | simular PicoRV32 e verificar instruções | testes com configuração, resultado e limites de cobertura |
+| Luiz + Lucas Marcos | reunir para discutir ADC | contrato de interface e divisão de trabalho |
+| Lucas Marcos | importar macro SRAM no OpenROAD e validar fluxo de síntese | vistas carregadas, wrapper e relatório |
+| Lucas Marcos | conectar SRAM ao somador funcional | teste de entradas/saídas e latência |
+| Lucas Marcos | enviar logs DRC/LVS a Daniel e Otávio | logs e relatórios dos erros |
+| Daniel Ferrão + Otávio | revisar erros DRC/LVS | diagnóstico e ações por erro |
+| Daniel Ferrão | alinhar prioridades com Lucas e Otávio | divisão de tarefas e sequência acordada |
 
-O laboratório demonstra memória, `valid/ready`, byte strobes, testbenches unitários,
-CPU + memória, startup assembly, programa C, linker, ELF/BIN/HEX, `tohost`, Makefile,
-Yosys e uma run LibreLane de referência. Ele permanece apresentável em
-`experiments/picorv32-learning/`; não deve ser apagado nem transformado no SoC oficial.
+Tarefas registradas conforme relato do usuário. Reuniões, envios e revisões externas
+permanecem pendentes até o retorno dos responsáveis.
 
-### Marco 1 — Reproduzir hoje o Croc com firmware
+## 5 — Marcos e critérios
 
-**Objetivo de hoje:** alcançar no Croc, no mínimo, a cadeia funcional demonstrada no
-PicoRV32.
+### Marco A — Validar a configuração PicoRV32 usada
 
-#### 1.1 Inventário
+Preservar `make test` como smoke rápido. Reproduzir o teste upstream mais amplo,
+registrando sua configuração diferente; relacionar `tests/*.S` e firmware às
+instruções exercitadas. Não habilitar M, C ou IRQ silenciosamente.
 
-- confirmar revisão Croc/CVE2;
-- localizar top RTL, testbench, VIP, linker, firmware e filelist;
-- registrar Bender, simulador e toolchain RISC-V;
-- obter do João o comando e os arquivos exatos do teste que passou.
+Adicionar incrementalmente:
 
-#### 1.2 Firmware
+1. retorno incorreto em `tohost`: FAIL e saída diferente de zero;
+2. acesso não mapeado: definir contrato; hoje o sistema espera até timeout;
+3. reset durante execução: reinício definido e resultado anterior limpo;
+4. instrução ilegal: observar `trap` na configuração atual sem IRQ;
+5. protocolo: estabilidade durante espera, confirmação, strobes e ausência de transações duplicadas.
 
-- compilar um programa C conhecido;
-- verificar ISA e ABI;
-- gerar ELF, map e HEX;
-- confirmar que a imagem cabe na SRAM e começa em `0x1000_0000`;
-- localizar entrada e mecanismo de EOC.
+Um teste negativo só passa se detectar a falha esperada, distinguindo-a de erro de
+compilação ou ferramenta ausente. Reexecutar o smoke positivo após cada alteração.
 
-#### 1.3 Simulação
+**Porta de saída:** cenários e configuração registrados, logs curtos e término
+determinístico; sem alegar conformidade completa da ISA.
 
-- elaborar o top original;
-- carregar o HEX pela tarefa JTAG existente;
-- liberar o CVE2;
-- observar execução, UART e `CORESTATUS`;
-- terminar automaticamente com PASS/FAIL/timeout.
+### Marco B — Firmar a interface CPU–ADC
 
-#### 1.4 Automação mínima
+Com Lucas e AMS, definir portas, largura da amostra, clocks, reset, início e fim de
+conversão e leitura. `start/busy/done/data` e registradores de controle/status/dados
+são itens para discussão, não um contrato já aprovado.
 
-Somente depois do comando direto passar:
+Escolher conexão após analisar `iomem` e Wishbone. Registrar mapa sem colisões com
+RAM/`tohost`, permissões e latência. Modelo ADC e futuro macro devem compartilhar
+a interface definida com AMS; não inventar temporizações ou parâmetros analógicos.
 
-- criar ou adaptar um alvo Makefile curto;
-- manter build e logs fora do Git;
-- retornar código diferente de zero em falha;
-- registrar apenas a evidência essencial.
+**Porta de saída:** contrato revisado e teste unitário de conversão e estados.
 
-**Porta de saída de hoje:** um comando reproduzível executa firmware C no CVE2,
-apresenta a saída esperada, recebe EOC com retorno zero e termina com `exit=0`.
+### Marco C — Demonstrar PicoRV32 + ADC por firmware
 
-Não fazem parte deste marco: aumentar SRAM, mudar OBI, criar periféricos, modificar o
-ADC ou executar LibreLane.
+Conectar o ADC ao caminho real do processador. O firmware inicia conversão, espera
+com limite de tempo, lê a amostra e compara com o valor esperado pelo modelo.
 
-### Marco 2 — Consolidar o ambiente de DV
+**Porta de saída:** C → HEX → CPU → ADC → resultado autochecking, com timeout.
 
-- incorporar o ambiente já desenvolvido por João;
-- comparar a execução que passou com o histórico de instrução ilegal;
-- documentar a causa da diferença;
-- executar `helloworld` e testes Croc individualmente;
-- testar reset, falha deliberada e acesso não mapeado;
-- manter um smoke rápido e uma regressão completa.
+### Marco D — SRAM experimental em paralelo
 
-**Porta de saída:** Croc `SMOKE-PASS` com revisão, comando, firmware, critério e log
-reproduzíveis em outra máquina.
+Lucas avança na importação OpenROAD e conexão ao somador enquanto Daniel/Otávio
+revisam DRC/LVS. Registrar profundidade, largura, máscaras, latência, polaridades,
+clock e vistas Verilog/Liberty/LEF/GDS/SPICE disponíveis.
 
-### Marco 3 — Integrar SRAM lógica de 64 KiB
+Depois conectar a macro ao processador pelo wrapper, adaptando o handshake à
+latência real. Testar limites, byte strobes e execução de firmware.
 
-- definir largura, profundidade, byte enables, latência e bancos;
-- implementar `soc_sram_wrapper` com modelo comportamental;
-- atualizar mapa, linker e parâmetros a partir da mesma decisão;
-- testar bordas dos bancos, colisões, backpressure e endereço inválido;
-- provar que o firmware continua terminando corretamente.
+**Porta experimental:** macro importada e conectada com evidência funcional.
+**Porta física:** DRC/LVS resolvidos ou justificativas formalmente aceitas, vistas
+consistentes e timing verificado. Importação não significa qualificação.
 
-**Porta de saída:** firmware executa pelo OBI real usando 64 KiB lógicos, com testes
-determinísticos da memória.
+### Marco E — Consolidar e implementar fisicamente
 
-### Marco 4 — Exercitar os periféricos
+Regressão CPU/memória/ADC; lint/elaboração; filelist sem TB; SDC explícito; síntese
+com macro preservada e zero células não mapeadas. Depois floorplan, PDN, placement,
+CTS, routing, STA multicanto, antena, DRC e LVS. UPF/DFT/MBIST vêm após o baseline.
 
-Ordem: `soc_ctrl`/EOC, UART, timer/CLINT, GPIO e depois registradores do ADC. Para
-cada bloco, testar reset, reads, writes, byte enables, status, interrupções e endereço
-inválido, primeiro no bloco e depois por firmware no top.
+**Porta de saída:** critérios funcionais e físicos satisfeitos para o mesmo top e
+configuração. A síntese histórica isolada do core não satisfaz essa porta.
 
-**Porta de saída:** firmware usa SRAM, UART e pelo menos mais um periférico; o mesmo
-padrão é então aplicado ao ADC digital.
+## 6 — Planejamento até dezembro
 
-### Marco 5 — Integrar SRAM física
+Sequência proposta, sujeita ao alinhamento com Daniel e à disponibilidade dos macros:
 
-- selecionar/gerar bancos OpenRAM/SKY130;
-- validar Verilog, SPICE, Liberty, LEF e GDS;
-- concluir DRC e LVS dos cortes usados;
-- conectar macros somente pelo wrapper;
-- verificar máscara, latência e portas;
-- provar que a SRAM não virou flip-flops;
-- preservar pontos para MBIST futuro sem implementar DFT agora.
-
-**Porta de saída:** modelo funcional e macro físico possuem o mesmo contrato e todas
-as vistas exigidas pelo fluxo.
-
-### Marco 6 — Regressão e síntese
-
-- lint/elaboração;
-- testes unitários, OBI, memória e software-driven;
-- reset, timeout, erros e interrupções;
-- top/filelist sem testbench;
-- clocks, reset e SDC explícitos;
-- zero células não mapeadas e latches inesperados;
-- warnings classificados e síntese SKY130 reproduzível.
-
-**Porta de saída:** regressão retorna PASS/FAIL e a síntese gera netlist, SDC e
-relatório explicáveis.
-
-### Marco 7 — Integração física
-
-- fixar UNIC-CASS, LibreLane, PDK e biblioteca;
-- integrar SRAM, ADC e pads com vistas corretas;
-- floorplan, macros, PDN, placement, CTS e routing;
-- STA multicanto e extração parasitária;
-- antena, Magic/KLayout DRC, XOR e Netgen LVS;
-- fechar setup, hold, slew, capacitância e fanout.
-
-**Porta de saída:** GDS reproduzível com verificações funcionais, temporais, elétricas
-e físicas aprovadas nos critérios definidos.
-
-### Marco 8 — Recursos posteriores
-
-Somente após o baseline: boot autônomo se necessário, UPF, isolamento, retenção,
-power/clock gating, scan, ATPG, DFT, MBIST e análises finais de potência/IR drop. DFT
-está sem responsável ativo e não bloqueia os marcos anteriores.
-
-## 6 — Cronograma até dezembro
-
-| Período | Entrega principal |
+| Janela | Foco |
 | --- | --- |
-| 12–16 de outubro | Croc executando firmware com PASS reproduzível |
-| 19–30 de outubro | DV consolidado e SRAM lógica de 64 KiB |
-| 2–13 de novembro | UART, timer/GPIO e contrato digital do ADC |
-| 16–27 de novembro | SRAM física qualificada e integrada |
-| 30 de novembro–11 de dezembro | regressão, síntese e integração física |
-| restante de dezembro | correções, evidências e demonstração final |
+| segunda quinzena de outubro | validação PicoRV32, PicoSoC e contrato ADC; SRAM experimental em paralelo |
+| início de novembro | CPU + modelo ADC por firmware e conexão da memória qualificada |
+| restante de novembro | regressão integrada, vistas dos macros e síntese |
+| dezembro | implementação física, correções e demonstração com limitações registradas |
 
-Se houver atraso, reduzir escopo periférico é preferível a trocar novamente CPU,
-barramento ou metodologia. O mínimo demonstrável permanece CPU + SRAM + firmware +
-OBI + periférico + teste autochecking.
+A prioridade confirmada é CPU + memória + ADC. Prazos detalhados e outros periféricos
+dependem do próximo alinhamento; esta tabela não é compromisso assumido pela equipe.
 
-## 7 — Equipe e hand-offs
+## 7 — Método e compartilhamento
 
-| Responsável | Trilha |
-| --- | --- |
-| Luiz | liderança técnica, RTL, síntese, arquitetura e integração |
-| João | DV, monitor, scoreboard, timeout, UART e regressão |
-| Luccas | PD, SRAM, macros e implementação física |
-| Carlos | AMS, ADC, modelo, caracterização e macro |
-| não atribuído | DFT, adiado até o baseline funcional |
+Explicar objetivo, origem, diretório, opções, entradas/saídas e critério de cada
+comando. Interpretar a saída com Luiz antes de avançar. Usar comandos upstream
+compreendidos e só então automatizar. Reutilizar IP e trabalho da equipe; preservar
+licenças e revisões. Builds, waves e runs ficam fora do Git.
 
-Nenhuma trilha deve manter uma cópia incompatível do mapa, parâmetros da SRAM ou
-protocolo de PASS/FAIL.
+`AGENTS.md` e este documento devem ser sincronizados com `main` em mudança
+documental isolada. Esta edição no workspace não faz commit, merge ou push.
+Critério de promoção: firmware reproduzível, ADC exercitado pelo CPU, memória com
+contrato testado, regressão limpa e síntese coerente com os macros usados.
 
-## 8 — Critério para subir à `main`
+## 8 — Referências
 
-A integração pode ser proposta quando:
-
-1. revisão Croc/CVE2 está registrada;
-2. firmware C é construído de forma reproduzível;
-3. JTAG carrega SRAM e CVE2 executa;
-4. UART e outro periférico são acessados pelo OBI real;
-5. EOC e timeout produzem PASS/FAIL determinístico;
-6. SRAM de 64 KiB possui testes próprios;
-7. regressão passa no UNIC-CASS;
-8. síntese não tem células não mapeadas, latches inesperados ou SRAM em FFs;
-9. comandos, versões, limitações e evidências estão documentados;
-10. o laboratório PicoRV32 permanece preservado.
-
-## 9 — Política entre branches
-
-`AGENTS.md` e este arquivo são direção global do projeto. Devem manter o mesmo
-conteúdo nesta branch e na `main`. A atualização será um commit documental isolado,
-levado à outra branch por merge ou `cherry-pick`, evitando duas arquiteturas.
-
-Resultados específicos do PicoRV32 permanecem em seu laboratório. Resultados Croc
-devem registrar entrada, comando, saída essencial, resultado e limitação sem versionar
-builds ou logs volumosos.
-
-## 10 — Referências principais
-
-- [Croc](https://github.com/pulp-platform/croc)
-- [CVE2](https://github.com/openhwgroup/cve2)
-- [OBI](https://github.com/openhwgroup/obi)
-- [Ibex](https://github.com/lowRISC/ibex)
-- [PicoRV32](https://github.com/YosysHQ/picorv32)
-- [OpenRAM](https://github.com/VLSIDA/OpenRAM)
-- [SKY130 SRAM macros](https://github.com/VLSIDA/sky130_sram_macros)
-- [cocotb](https://docs.cocotb.org/)
-- [UNIC-CASS — criar e simular](https://unic-cass.github.io/training/4.1-create-design-and-simulate.html)
-- [UNIC-CASS — LibreLane](https://unic-cass.github.io/training/4.2-implementation-using-librelane.html)
+- [PicoRV32](https://github.com/YosysHQ/picorv32) e [PicoSoC](https://github.com/YosysHQ/picorv32/tree/main/picosoc)
+- [PicoRV32 Caravel](https://github.com/dblimbrick/picoRV32_caravel) — clone revisado; simulação completa ainda `UNTESTED`, ver seção 3.1
+- [OpenRAM](https://github.com/VLSIDA/OpenRAM) e [SKY130 SRAM macros](https://github.com/VLSIDA/sky130_sram_macros)
 - [EnICS rtl2gds-demo](https://github.com/enics-labs/rtl2gds-demo)
-
-O fluxo didático do PicoRV32 permanece em [`firmware-flow.md`](firmware-flow.md).
+- [UNIC-CASS: simulação](https://unic-cass.github.io/training/4.1-create-design-and-simulate.html) e [LibreLane](https://unic-cass.github.io/training/4.2-implementation-using-librelane.html)
+- [Croc](https://github.com/pulp-platform/croc) e [Ibex](https://github.com/lowRISC/ibex) — histórico e consulta

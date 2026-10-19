@@ -1,5 +1,11 @@
 # Laboratório compacto PicoRV32 → Ibex
 
+> Atualização recebida em 2026-10-15: PicoRV32 foi adotado como base do projeto,
+> com ADC como principal periférico. Este arquivo preserva os experimentos de
+> 2026-10-05/06 e a comparação com Ibex. O plano vigente está em
+> [architecture.md](../../docs/architecture.md); o sistema atual com firmware
+> externo está em [firmware-flow.md](../../docs/firmware-flow.md).
+
 Este diretório concentra o estudo em cinco arquivos:
 
 | Arquivo | Conteúdo |
@@ -11,8 +17,8 @@ Este diretório concentra o estudo em cinco arquivos:
 | constraints.sdc | restrições explícitas de clock, I/O e limites elétricos |
 
 O core oficial não foi copiado nem alterado. Ele permanece em
-ip-candidates/riscv/picorv32. O PicoRV32 é apenas um veículo didático e não é um
-candidato de CPU do CHIPUS.
+ip-candidates/riscv/picorv32. Na execução histórica era veículo didático; a adoção
+como base do projeto foi relatada posteriormente, em 2026-10-15.
 
 ### Como usar este guia
 
@@ -96,8 +102,8 @@ Limitações:
 - o fluxo completo é um **PASS didático de RTL até GDSII**, não signoff: há violações
   de slew em todos os nove cantos, capacitância nos três cantos SS e 75 violações de
   fanout em cada canto; `Yosys.EQY` também permaneceu desabilitado;
-- o PicoRV32 continua sendo somente veículo de aprendizado e este resultado não o
-  promove a candidato de CPU do CHIPUS.
+- este resultado histórico não qualifica sozinho a CPU para o CHIPUS; a adoção
+  posterior exige ampliar testes e validar integração com memória e ADC.
 
 ## 1.1 Registro da reexecução no Docker/UNIC-CASS
 
@@ -807,6 +813,7 @@ Para revisar o trabalho sem gerar novos arquivos:
    verificações finais;
 5. use o mapa de artefatos no final de `SINTESE.md` para localizar cada resultado.
 
-O próximo exercício oficial é repetir o Ibex Simple System com os comandos diretos da
-seção 9. Só depois o trabalho retorna ao smoke bloqueado do Croc/CVE2. O PicoRV32 não
-foi selecionado como CPU do SoC por causa deste experimento.
+O próximo trabalho vigente é validar PicoRV32, estudar `picosoc/` e definir a
+integração do ADC conforme `docs/architecture.md`. A seção 9 permanece como referência
+histórica do Ibex. A adoção do PicoRV32 veio do alinhamento posterior do grupo, não
+apenas da conclusão deste experimento físico.
