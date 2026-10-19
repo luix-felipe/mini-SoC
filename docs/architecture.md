@@ -1,5 +1,14 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
+> **Checkpoint experimental — 2026-10-19:** na branch
+> `feature/soc-integration-bringup`, foi implementado um `chipus_soc` adicional:
+> PicoRV32 + subsystem nativo + bridge SRAM + registradores ADC, com modelos
+> digitais de protocolo e ambiente pyUVM executado. O baseline foi preservado.
+> Contratos, mapa proposto, referências e resultados em [integration.md](integration.md).
+> Isto não congela interfaces AMS/SRAM, não integra macros reais e não resolve boot
+> ou signoff. O código é promovido separadamente; a documentação é compartilhada
+> com main. As seções abaixo preservam decisões e pendências da equipe.
+
 > Atualização recebida e registrada em **2026-10-15**. A data da reunião não foi
 > informada. Este alinhamento substitui a direção Croc/CVE2 + OBI registrada em
 > 2026-10-12. Os experimentos anteriores permanecem como evidência histórica.

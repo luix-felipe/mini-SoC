@@ -69,6 +69,34 @@ por etapa: elas já consumiram cerca de 10 GiB anteriormente.
 
 ## 4. Objetivo imediato
 
+### Checkpoint experimental — 2026-10-19
+
+Luiz autorizou executar e organizar a integração nesta rodada. Na branch
+`feature/soc-integration-bringup` há um novo `chipus_soc` separado do laboratório:
+CPU upstream RV32I, decode nativo, bridge de memória req/rsp e registradores ADC
+**propostos**. Ver `docs/integration.md` (contratos, proveniência e evidências).
+O documento pode estar em main antes do código; não presumir alvos novos em main.
+`rtl/integration_map.json` gera constantes C/SV e linker em build/integration/.
+Não tratar o mapa experimental, os 10 bits/sinais ADC ou o backend SRAM como
+especificações aprovadas pela equipe. Interfaces reais ainda precisam de revisão.
+
+Docker: `make -B test-all` passou (baseline 386 ciclos; integração 8516 ciclos,
+4 amostras). Passaram reset em SRAM/ADC, instrução ilegal, acesso inválido,
+timeout ADC e rejeição de firmware com retorno incorreto. `make test-pyuvm`
+passou nos modos bus (58 transações) e CPU (1280 transações/4 amostras).
+`make setup-dv` instala versões fixadas somente em build/dv-python; pacotes são
+específicos do Python do Docker. Verilator lint e Yosys synth-check genérico passaram.
+Nenhuma macro real foi integrada, nenhum P&R novo foi iniciado e nenhum boot
+de silício foi implementado. Modelos de protocolo ficam exclusivamente em sim/.
+O teste pyUVM de CPU verifica X/Z e estabilidade do bus; não é cobertura completa ISA.
+
+Entregas: Lucas adapta backend aos pinos/latência/máscaras da sua SRAM; Carlos
+revisa/substitui o contrato/modelo ADC e CDC se necessário; João amplia o harness,
+driver/scoreboard e monitores pyUVM. Os testes não encerram atividades externas
+DRC/LVS, AMS nem revisões de equipe.
+
+### Baseline preservado e histórico
+
 Estrutura organizada em 2026-10-19 conforme os PDFs recebidos em docs/:
 `sw/common/` e `sw/tests/` contêm software; `rtl/` contém fontes digitais locais;
 `sim/tb/`, `sim/models/` e `sim/filelists/` organizam a simulação; `flow/synth/`
