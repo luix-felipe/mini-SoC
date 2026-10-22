@@ -4,6 +4,24 @@ PicoRV32 é a CPU adotada; a prioridade seguinte é integrar o ADC por firmware.
 Este repositório organiza compilação, simulação e preparação da síntese lógica,
 seguindo os documentos recebidos em 2026-10-15.
 
+## Entrega para alinhamento — wrapper nativo
+
+O [guia do wrapper](docs/memory-wrapper.md) explica os sinais, as instâncias,
+os comandos e as limitações da entrega validada em 2026-10-21. Dentro do Docker,
+na raiz de mini-SoC, primeiro inspecione `make -nB test-wrapper`; depois execute:
+
+```bash
+make -B test-wrapper
+```
+
+Esse alvo recompila o firmware e verifica memória original, wrapper isolado e
+CPU executando o mesmo HEX diretamente e via wrapper. Os dois caminhos passaram
+com `tohost=1` em 386 ciclos; o wrapper completou 57 transações e 21 comparações.
+O backend ainda é `simple_memory` de 4 KiB, **não uma macro física SRAM**.
+Pinos, latência e máscaras da macro de Lucas continuam pendentes. Esta entrega
+usa o protocolo nativo existente; não congela o barramento final do SoC.
+Os experimentos ADC/pyUVM da branch não foram incluídos nessa promoção.
+
 ## Estrutura e responsabilidades
 
 ```text
@@ -18,7 +36,7 @@ mini-SoC/
 ├── rtl/
 │   ├── files.f              fontes digitais locais em ordem explícita
 │   ├── picorv32_system.sv   top atual: CPU, decode, RAM e tohost
-│   ├── memory/              memória pequena do baseline
+│   ├── memory/              memória baseline e wrapper nativo comportamental
 │   ├── core/                integração; core oficial permanece em ip-candidates
 │   ├── bus/                 reservado à interconexão definida pelo projeto
 │   ├── peripherals/adc_ctrl/ reservado ao controlador ADC

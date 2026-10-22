@@ -1,5 +1,14 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
+> **Entrega revisada — 2026-10-21:** wrapper nativo com backend comportamental
+> de 4 KiB e teste isolado, mais comparação do mesmo firmware direto/via wrapper.
+> `make -B test-wrapper` passou na branch e na main em Docker: 57 transações,
+> 21 comparações e tohost=1/386 ciclos nos dois modos. Ver
+> [memory-wrapper.md](memory-wrapper.md). Não há macro física conectada, não foi
+> congelado Wishbone/APB e não foram promovidos ADC/pyUVM. Luiz fará alinhamento
+> com Tinoco antes das próximas decisões. Main recebe entregas pequenas escolhidas
+> com Luiz; código e documentos não devem mais ser sincronizados automaticamente.
+
 > **Organização operacional — 2026-10-19:** a branch de integração ganhou um painel
 > de comandos inspirado no RV32-multicycle. Ver [commands.md](commands.md):
 > `run`, `wave`, seleção de TB, grupos e regressão, preservando os alvos anteriores.
@@ -11,8 +20,9 @@
 > digitais de protocolo e ambiente pyUVM executado. O baseline foi preservado.
 > Contratos, mapa proposto, referências e resultados em [integration.md](integration.md).
 > Isto não congela interfaces AMS/SRAM, não integra macros reais e não resolve boot
-> ou signoff. O código é promovido separadamente; a documentação é compartilhada
-> com main. As seções abaixo preservam decisões e pendências da equipe.
+> ou signoff. Houve compartilhamento documental com main nesse checkpoint;
+> isso não estabelece sincronização automática futura. As seções abaixo preservam
+> decisões e pendências da equipe.
 
 > Atualização recebida e registrada em **2026-10-15**. A data da reunião não foi
 > informada. Este alinhamento substitui a direção Croc/CVE2 + OBI registrada em
@@ -316,10 +326,11 @@ comando. Interpretar a saída com Luiz antes de avançar. Usar comandos upstream
 compreendidos e só então automatizar. Reutilizar IP e trabalho da equipe; preservar
 licenças e revisões. Builds, waves e runs ficam fora do Git.
 
-`AGENTS.md` e este documento devem ser sincronizados com `main` em mudança
-documental isolada. Esta edição no workspace não faz commit, merge ou push.
-Critério de promoção: firmware reproduzível, ADC exercitado pelo CPU, memória com
-contrato testado, regressão limpa e síntese coerente com os macros usados.
+Não sincronizar código ou documentação entre branches automaticamente. Luiz
+seleciona entregas pequenas e reproduzíveis; um wrapper comportamental pode ser
+promovido com seus testes e limitações antes de existir macro física ou ADC.
+Isso não encerra os critérios do SoC completo: ADC exercitado pela CPU, memória
+real com contrato testado, regressão e síntese coerente com os macros usados.
 
 ## 8 — Referências
 

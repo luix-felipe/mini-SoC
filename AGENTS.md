@@ -1,6 +1,6 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Contexto portátil para agentes de código. Última atualização: **2026-10-19**.
+> Contexto portátil para agentes de código. Última atualização: **2026-10-21**.
 
 ## 1. Missão
 
@@ -15,6 +15,7 @@ Antes de modificar o projeto, leia:
 - `README.md` — estrutura atual e entrada única dos comandos;
 - `docs/architecture.md` — decisão arquitetural, marcos e critérios de merge;
 - `docs/firmware-flow.md` — aula do fluxo de firmware aprendida com PicoRV32;
+- `docs/memory-wrapper.md` — entrega nativa comportamental e evidência para alinhamento;
 - `experiments/picorv32-learning/README.md` e `SINTESE.md` — evidência do laboratório.
 
 ## 2. Decisão oficial desta etapa
@@ -69,6 +70,28 @@ por etapa: elas já consumiram cerca de 10 GiB anteriormente.
 
 ## 4. Objetivo imediato
 
+### Entrega pequena aprovada por Luiz — 2026-10-21
+
+Wrapper `rtl/memory/sram_wrapper.sv`, backend `simple_memory` de 4 KiB e teste
+isolado foram promovidos separadamente. `make -B test-wrapper` passou no Docker
+na branch e na main isolada: memória original, 57 transações/21 comparações no
+wrapper, firmware direto e via wrapper com tohost=1 em 386 ciclos. O mesmo
+checker rejeitou um esperado errado; lint Verilator do wrapper passou.
+O baseline continua sendo `make test`; o modo adicional usa `-DUSE_SRAM_WRAPPER`.
+Nenhum mapa, ISA, programa ou política de endereço inválido foi alterado.
+
+Não existe macro SRAM real integrada: Lucas ainda fornece os arquivos; pinos,
+latência, máscaras, preload e futura adaptação precisam de revisão. A versão
+atual só conecta portas ao modelo, não define um novo backend físico. ADC/pyUVM,
+painel amplo e aulas da branch não foram promovidos nesta entrega. Documento:
+`docs/memory-wrapper.md`. Luiz marcará reunião com Tinoco para alinhar bus,
+próximos entregáveis, boot e prioridade enquanto a SRAM é finalizada.
+
+Diretriz mais recente: branch é bancada de estudo; main recebe entregas pequenas
+escolhidas com Luiz. Não sincronizar código ou documentação automaticamente.
+A promoção/publicação desta entrega e dos cinco commits pendentes foi autorizada
+explicitamente. Isso não autoriza futuras promoções sem revisão.
+
 ### Painel de comandos — 2026-10-19
 
 Organização inspirada em `https://github.com/cmosuea-arch/RV32-multicycle`, sem
@@ -82,8 +105,9 @@ importar seu RTL/ISA/instalador. Na branch de integração: Makefile com ajuda `
 Logs completos por etapa e resumo da última rodada em build/, sem novas runs
 por comando. O executor exige retorno zero e marcadores específicos; interrompe
 na primeira falha. `make clean` remove somente build/, inclusive pacotes DV.
-Este painel é específico da branch até promoção do código; documentação global
-é compartilhada com main. Nenhum contrato SRAM/ADC foi congelado por essa mudança.
+Este painel é específico da branch até promoção do código. O compartilhamento
+documental desse checkpoint foi anterior à nova política de entregas pequenas;
+não presumir esses alvos em main. Nenhum contrato SRAM/ADC foi congelado.
 Painel validado no Docker: oito testes de automação, doctor/all e regressão 7/7
 etapas PASS; comandos unit/integration/smoke/run/wave/synth passaram. Testes
 negativos comprovaram falha propagada, ferramenta ausente e bancada desconhecida.
@@ -204,7 +228,8 @@ LVS, antena e demais critérios aplicáveis.
 
 ## 8. Política entre branch e `main`
 
-`AGENTS.md` e `docs/architecture.md` são direção global. Devem ter o mesmo conteúdo
-nesta branch e na `main`. Atualize-os em commit documental isolado e leve exatamente
-esse commit à outra branch por merge ou `cherry-pick`. Documentos específicos do
-PicoRV32 continuam no diretório do laboratório.
+Main recebe somente entregas revisadas e autorizadas por Luiz, com comandos,
+resultados e limitações. Não sincronizar branches nem documentos automaticamente,
+inclusive este arquivo e `docs/architecture.md`. A antiga exigência de identidade
+entre os documentos foi substituída. Não promover o conjunto experimental de
+uma vez nem desfazer promoções anteriores sem pedido explícito.

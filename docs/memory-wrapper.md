@@ -143,7 +143,10 @@ exit=0
 
 Firmware regenerado: 80 palavras/320 bytes, RV32I/ILP32, GCC 10.2.0.
 Icarus 13.0 devel. Lint Verilator 5.026 do wrapper com `simple_memory`: saída zero.
-O mesmo conjunto será reexecutado na main antes da publicação desta entrega.
+O mesmo conjunto foi reexecutado com saída zero na main isolada, sem arquivos
+experimentais ADC/pyUVM. Nessa cópia, `IP_CANDIDATES_DIR` apontou explicitamente
+para os mesmos clones oficiais, sem copiá-los. No clone normal vale o caminho
+padrão `../ip-candidates`.
 
 Também foi compilado o TB isolado com o parâmetro de teste
 `-Ptb_sram_wrapper.INJECT_BAD_EXPECTED=1`, sem alterar RTL ou firmware. O MESMO
