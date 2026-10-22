@@ -4,13 +4,14 @@
 set -euo pipefail
 
 if (( $# < 2 )); then
-    echo "Uso: bash sim/run.sh <memory|system> <arquivo.vvp> [plusargs]" >&2
+    echo "Uso: bash sim/run.sh <memory|wrapper|system|system-wrapper> <arquivo.vvp> [plusargs]" >&2
     exit 2
 fi
 simulation_name="$1"
 simulation_program="$2"
 shift 2
 case "$simulation_name" in
+    wrapper|system-wrapper) ;;
     memory|system) ;;
     *) echo "[ERRO] Teste desconhecido: $simulation_name" >&2; exit 2 ;;
 esac

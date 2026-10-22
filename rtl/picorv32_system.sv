@@ -78,7 +78,13 @@ module picorv32_system (
     // A memória somente recebe valid para sua faixa de endereços.
     assign memory_valid = mem_valid && (mem_addr < MEMORY_LIMIT);
 
+    // Comparacao controlada: por padrao preserva a memoria direta do baseline.
+    // A flag seleciona o wrapper, sem mudar CPU, decode, mapa ou firmware.
+`ifdef USE_SRAM_WRAPPER
+    sram_wrapper u_memory (
+`else
     simple_memory u_memory (
+`endif
         .clk    (clk),
         .resetn (resetn),
         .valid  (memory_valid),

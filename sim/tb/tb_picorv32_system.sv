@@ -35,12 +35,23 @@ module tb_picorv32_system;
             `FW_WORD_COUNT
         );
 
+        // Preload e recurso do TB, nao mecanismo de boot da macro fisica.
+`ifdef USE_SRAM_WRAPPER
+        $display("[INFO] Backend selecionado: sram_wrapper + simple_memory");
+        $readmemh(
+            "build/firmware/firmware.hex",
+            dut.u_memory.u_model.memory,
+            0,
+            `FW_WORD_COUNT - 1
+        );
+`else
         $readmemh(
             "build/firmware/firmware.hex",
             dut.u_memory.memory,
             0,
             `FW_WORD_COUNT - 1
         );
+`endif
     end
 
     // Reset.
@@ -53,7 +64,11 @@ module tb_picorv32_system;
     // Waveform opcional.
     initial begin
         if ($test$plusargs("vcd")) begin
+`ifdef USE_SRAM_WRAPPER
+            $dumpfile("build/tb_picorv32_system_wrapper.vcd");
+`else
             $dumpfile("build/tb_picorv32_system.vcd");
+`endif
             $dumpvars(0, tb_picorv32_system);
         end
     end
@@ -93,6 +108,9 @@ module tb_picorv32_system;
                     test_value,
                     cycle_count
                 );
+`ifdef USE_SRAM_WRAPPER
+                $display("[PASS] PICORV32_SYSTEM_WRAPPER: firmware aprovado pelo wrapper nativo");
+`endif
 
                 $finish;
             end
