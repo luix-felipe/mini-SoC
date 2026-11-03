@@ -1,5 +1,9 @@
 # CHIPUS Mini-SoC — base PicoRV32
 
+Para preparar o computador de um colega, veja o [guia de instalação do ambiente
+do zero](docker/README.md): Ubuntu/WSL2, Docker, UNIC-CASS/SKY130 e toolchain RISC-V.
+O guia separa instalação, diagnóstico e execução dos testes do projeto.
+
 PicoRV32 é a CPU adotada; a prioridade seguinte é integrar o ADC por firmware.
 Este repositório organiza compilação, simulação e preparação da síntese lógica,
 seguindo os documentos recebidos em 2026-10-15.
