@@ -1,21 +1,43 @@
-`timescale 1 ns / 1 ps
+`timescale 1ns/1ps
 
-// Teste unitário: não depende do core nem do firmware.
+// Teste isolado da memória, sem processador ou wrapper.
+// O HEX fornece apenas o conteúdo inicial: não executamos instruções.
+
 module tb_simple_memory;
 
-    logic clk = 1'b0;
+    logic clk    = 1'b0;
     logic resetn = 1'b0;
 
+    // Entradas da memória, controladas pelo testbench.
     logic        valid;
-    logic        ready;
     logic [31:0] addr;
     logic [31:0] wdata;
     logic [ 3:0] wstrb;
+
+    // Saídas da memória, observadas pelo testbench.
+    logic        ready;
     logic [31:0] rdata;
 
-    // Período de 10 ns: clock de 100 MHz.
+    // Resultado de uma leitura concluída.
+    logic [31:0] read_value;
+
+    // Quantidade de palavras do firmware.hex atual.
+    localparam int FW_WORD_COUNT = 80;
+
+    // Referência usada nas comparações.
+    logic [31:0] expected_words [0:FW_WORD_COUNT-1];
+
+    logic        waiting = 1'b0;
+    logic [31:0] held_addr;
+    logic [31:0] held_wdata;
+    logic [ 3:0] held_wstrb;
+
+    int unsigned completed_reads = 0;
+
+    // Período de 10 ns: frequência de 100 MHz.
     always #5 clk = ~clk;
 
+    // Memória sob teste.
     simple_memory dut (
         .clk    (clk),
         .resetn (resetn),
@@ -27,69 +49,100 @@ module tb_simple_memory;
         .rdata  (rdata)
     );
 
-    // Realiza uma escrita usando o protocolo valid/ready.
-    task automatic memory_write (
-        input logic [31:0] address,
-        input logic [31:0] data,
-        input logic [ 3:0] strobes
-    );
-        begin
-            @(negedge clk);
+    // Confere o comportamento da interface nas bordas de subida.
+    always @(posedge clk) begin
+        if (!resetn) begin
+            waiting         <= 1'b0;
+            completed_reads <= 0;
+        end else begin
+            // Controles desconhecidos não são aceitos.
+            if ((valid !== 1'b0) && (valid !== 1'b1))
+                $fatal(1, "[FAIL] PROTOCOLO: valid desconhecido");
 
-            valid = 1'b1;
-            addr  = address;
-            wdata = data;
-            wstrb = strobes;
+            if ((ready !== 1'b0) && (ready !== 1'b1))
+                $fatal(1, "[FAIL] PROTOCOLO: ready desconhecido");
 
-            // Espera a memória confirmar a transação.
-            while (ready !== 1'b1)
-                @(negedge clk);
+            // Neste modelo, não deve haver confirmação sem pedido.
+            if (ready && !valid)
+                $fatal(1, "[FAIL] PROTOCOLO: ready sem valid");
 
-            valid = 1'b0;
-            addr  = 32'b0;
-            wdata = 32'b0;
-            wstrb = 4'b0;
+            // Um pedido que estava esperando deve continuar estável,
+            // inclusive na borda que conclui sua transferência.
+            if (waiting) begin
+                if (valid !== 1'b1)
+                    $fatal(1, "[FAIL] PROTOCOLO: pedido retirado antes da conclusao");
+
+                if ((addr  !== held_addr)  ||
+                    (wdata !== held_wdata) ||
+                    (wstrb !== held_wstrb))
+                    $fatal(1, "[FAIL] PROTOCOLO: pedido mudou durante a espera");
+            end
+
+            if (valid && !ready) begin
+                waiting    <= 1'b1;
+                held_addr  <= addr;
+                held_wdata <= wdata;
+                held_wstrb <= wstrb;
+            end else begin
+                waiting <= 1'b0;
+            end
+
+            if (valid && ready)
+                completed_reads <= completed_reads + 1;
         end
-    endtask
+    end
 
-    // Realiza uma leitura usando o mesmo protocolo.
+    // Executa uma leitura normal até sua conclusão.
+    // Será usada para verificar a recuperação após o reset.
     task automatic memory_read (
         input  logic [31:0] address,
         output logic [31:0] data
     );
         begin
+            // Apresenta a solicitação na descida do clock.
             @(negedge clk);
-
             valid = 1'b1;
             addr  = address;
             wdata = 32'b0;
-            wstrb = 4'b0;
+            wstrb = 4'b0000;
 
-            while (ready !== 1'b1)
-                @(negedge clk);
+            // Mantém a solicitação até uma subida com ready alto.
+            do begin
+                @(posedge clk);
+            end while (ready !== 1'b1);
 
+            // Captura o dado na conclusão da transferência.
             data = rdata;
 
+            $display(
+                "[READ ] addr=0x%08x data=0x%08x",
+                address,
+                data
+            );
+
+            // Retira a solicitação após sua conclusão.
+            @(negedge clk);
             valid = 1'b0;
             addr  = 32'b0;
         end
     endtask
 
-    // Compara um valor observado com o resultado esperado.
+    // Compara o valor observado com o esperado.
     task automatic check_data (
         input logic [31:0] observed,
         input logic [31:0] expected,
         input string       test_name
     );
         begin
+            // !== também considera diferenças envolvendo X/Z.
             if (observed !== expected) begin
-                $display(
+                $fatal(
+                    1,
                     "[FAIL] %s: observado=0x%08x esperado=0x%08x",
                     test_name,
                     observed,
                     expected
                 );
-                $fatal(1);
             end
 
             $display(
@@ -100,78 +153,92 @@ module tb_simple_memory;
         end
     endtask
 
-    logic [31:0] read_value;
-
+    // Único cenário: quatro leituras e conferência do handshake.
     initial begin
-        valid = 1'b0;
-        addr  = 32'b0;
-        wdata = 32'b0;
-        wstrb = 4'b0;
+        valid  = 1'b0;
+        addr   = 32'b0;
+        wdata  = 32'b0;
+        wstrb  = 4'b0000;
+        resetn = 1'b0;
 
-        // Mantém reset por alguns ciclos.
+        // Prepara a referência e o conteúdo da memória.
+        $readmemh(
+            "build/firmware/firmware.hex",
+            expected_words,
+            0,
+            FW_WORD_COUNT - 1
+        );
+
+        $readmemh(
+            "build/firmware/firmware.hex",
+            dut.memory,
+            0,
+            FW_WORD_COUNT - 1
+        );
+
+        // As quatro palavras utilizadas devem estar conhecidas.
+        for (int unsigned index = 0; index < 4; index++) begin
+            if ((^expected_words[index]) === 1'bx)
+                $fatal(
+                    1,
+                    "[FAIL] HEX: palavra %0d desconhecida",
+                    index
+                );
+        end
+
+        // Reset inicial também zera o contador do monitor.
         repeat (4) @(posedge clk);
+
         @(negedge clk);
         resetn = 1'b1;
 
-        // Teste 1: escrita e leitura de uma palavra completa.
-        memory_write(
-            32'h0000_0000,
-            32'h1122_3344,
-            4'b1111
-        );
+        // Deixa a interface ociosa antes de iniciar.
+        // O monitor verificará que não aparece ready sem valid.
+        repeat (2) @(negedge clk);
 
-        memory_read(
-            32'h0000_0000,
-            read_value
-        );
+        $display("[INFO] Iniciando quatro leituras");
 
-        check_data(
-            read_value,
-            32'h1122_3344,
-            "escrita de 32 bits"
-        );
+        for (int unsigned index = 0; index < 4; index++) begin
+            // Endereços em bytes: 0x00, 0x04, 0x08 e 0x0C.
+            memory_read(
+                index * 32'd4,
+                read_value
+            );
 
-        // Teste 2: altera somente os bytes 0 e 2.
-        memory_write(
-            32'h0000_0000,
-            32'haabb_ccdd,
-            4'b0101
-        );
+            check_data(
+                read_value,
+                expected_words[index],
+                $sformatf("leitura %0d", index)
+            );
 
-        memory_read(
-            32'h0000_0000,
-            read_value
-        );
+            // memory_read retorna na descida, depois da atualização
+            // do contador realizada pelo monitor na subida anterior.
+            if (completed_reads !== (index + 1)) begin
+                $fatal(
+                    1,
+                    "[FAIL] PROTOCOLO: conclusoes=%0d esperado=%0d",
+                    completed_reads,
+                    index + 1
+                );
+            end
+        end
 
-        check_data(
-            read_value,
-            32'h11bb_33dd,
-            "escrita seletiva por byte"
-        );
+        // Observa ciclos sem novas solicitações.
+        repeat (3) @(negedge clk);
 
-        // Teste 3: acessa a última palavra da memória.
-        memory_write(
-            32'h0000_0ffc,
-            32'hcafe_babe,
-            4'b1111
-        );
+        if (completed_reads !== 4)
+            $fatal(
+                1,
+                "[FAIL] PROTOCOLO: contador final=%0d, esperado=4",
+                completed_reads
+            );
 
-        memory_read(
-            32'h0000_0ffc,
-            read_value
-        );
-
-        check_data(
-            read_value,
-            32'hcafe_babe,
-            "ultima palavra da memoria"
-        );
-
-        $display("[PASS] SIMPLE_MEMORY: todos os testes passaram");
+        $display("[PASS] PROTOCOLO: quatro pedidos, quatro conclusoes");
+        $display("[PASS] SIMPLE_MEMORY: handshake de leitura verificado");
         $finish;
     end
 
-    // Proteção contra simulação infinita.
+    // Proteção independente contra travamento.
     initial begin
         repeat (200) @(posedge clk);
         $fatal(1, "[FAIL] SIMPLE_MEMORY: timeout");

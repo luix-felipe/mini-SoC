@@ -1,0 +1,416 @@
+diff --git a/xschem/sar_10b/comparator/comparator.sch b/xschem/sar_10b/comparator/comparator.sch
+index 5c1886b..ed242dc 100644
+--- a/xschem/sar_10b/comparator/comparator.sch
++++ b/xschem/sar_10b/comparator/comparator.sch
+@@ -73,7 +73,7 @@ N 900 -360 1400 -360 {lab=ip}
+ N 1400 -360 1400 -330 {lab=ip}
+ N 1400 -170 1400 -140 {lab=vss}
+ N 1440 -250 1520 -250 {lab=trimb[4:0]}
+-C {sky130_primitives/nfet_01v8.sym} 760 -100 0 0 {name=Mdiff
++C {sky130_fd_pr/nfet_01v8.sym} 760 -100 0 0 {name=Mdiff
+ L=0.3
+ W=1
+ nf=1 
+@@ -86,7 +86,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=nfet_01v8
+ spiceprefix=X}
+-C {sky130_primitives/nfet_01v8.sym} 640 -270 0 0 {name=Minn
++C {sky130_fd_pr/nfet_01v8.sym} 640 -270 0 0 {name=Minn
+ L=0.3
+ W=1
+ nf=1 
+@@ -100,7 +100,7 @@ sa=0 sb=0 sd=0
+ model=nfet_01v8
+ spiceprefix=X}
+ C {devices/lab_wire.sym} 690 -270 0 0 {name=l48 sig_type=std_logic lab=vss}
+-C {sky130_primitives/nfet_01v8.sym} 920 -270 0 1 {name=Minp
++C {sky130_fd_pr/nfet_01v8.sym} 920 -270 0 1 {name=Minp
+ L=0.3
+ W=1
+ nf=1 
+@@ -115,7 +115,7 @@ model=nfet_01v8
+ spiceprefix=X}
+ C {devices/lab_wire.sym} 870 -270 0 1 {name=l49 sig_type=std_logic lab=vss}
+ C {devices/lab_wire.sym} 730 -100 0 0 {name=l29 sig_type=std_logic lab=clk}
+-C {sky130_primitives/pfet_01v8.sym} 880 -640 0 0 {name=Ml4
++C {sky130_fd_pr/pfet_01v8.sym} 880 -640 0 0 {name=Ml4
+ L=0.3
+ W=1
+ nf=1
+@@ -128,7 +128,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=pfet_01v8
+ spiceprefix=X}
+-C {sky130_primitives/pfet_01v8.sym} 680 -640 0 1 {name=Ml3
++C {sky130_fd_pr/pfet_01v8.sym} 680 -640 0 1 {name=Ml3
+ L=0.3
+ W=1
+ nf=1
+@@ -141,7 +141,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=pfet_01v8
+ spiceprefix=X}
+-C {sky130_primitives/pfet_01v8.sym} 1120 -640 0 1 {name=M3
++C {sky130_fd_pr/pfet_01v8.sym} 1120 -640 0 1 {name=M3
+ L=0.3
+ W=1
+ nf=1
+@@ -154,7 +154,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=pfet_01v8
+ spiceprefix=X}
+-C {sky130_primitives/pfet_01v8.sym} 430 -640 0 0 {name=M2
++C {sky130_fd_pr/pfet_01v8.sym} 430 -640 0 0 {name=M2
+ L=0.3
+ W=1
+ nf=1
+@@ -169,7 +169,7 @@ model=pfet_01v8
+ spiceprefix=X}
+ C {devices/lab_wire.sym} 400 -640 0 0 {name=l47 sig_type=std_logic lab=clk}
+ C {devices/lab_wire.sym} 1180 -640 0 0 {name=l52 sig_type=std_logic lab=clk}
+-C {sky130_primitives/nfet_01v8.sym} 680 -460 0 1 {name=Ml1
++C {sky130_fd_pr/nfet_01v8.sym} 680 -460 0 1 {name=Ml1
+ L=0.3
+ W=1
+ nf=1 
+@@ -182,7 +182,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=nfet_01v8
+ spiceprefix=X}
+-C {sky130_primitives/nfet_01v8.sym} 880 -460 0 0 {name=Ml2
++C {sky130_fd_pr/nfet_01v8.sym} 880 -460 0 0 {name=Ml2
+ L=0.3
+ W=1
+ nf=1 
+@@ -204,7 +204,7 @@ C {devices/iopin.sym} 110 -750 2 0 {name=p4 lab=vdd}
+ C {devices/iopin.sym} 650 -40 2 0 {name=p5 lab=vss}
+ C {devices/opin.sym} 1170 -550 0 0 {name=p6 lab=outp}
+ C {devices/opin.sym} 380 -550 2 0 {name=p7 lab=outn}
+-C {sky130_primitives/pfet_01v8.sym} 1420 -640 0 1 {name=M4
++C {sky130_fd_pr/pfet_01v8.sym} 1420 -640 0 1 {name=M4
+ L=0.3
+ W=1
+ nf=1
+@@ -218,7 +218,7 @@ sa=0 sb=0 sd=0
+ model=pfet_01v8
+ spiceprefix=X}
+ C {devices/lab_wire.sym} 1480 -640 0 0 {name=l1 sig_type=std_logic lab=clk}
+-C {sky130_primitives/pfet_01v8.sym} 120 -640 0 0 {name=M1
++C {sky130_fd_pr/pfet_01v8.sym} 120 -640 0 0 {name=M1
+ L=0.3
+ W=1
+ nf=1
+diff --git a/xschem/sar_10b/comparator/trim.sch b/xschem/sar_10b/comparator/trim.sch
+index 73af136..9440b0b 100644
+--- a/xschem/sar_10b/comparator/trim.sch
++++ b/xschem/sar_10b/comparator/trim.sch
+@@ -47,7 +47,7 @@ C {devices/lab_wire.sym} 400 -560 0 0 {name=l34 sig_type=std_logic lab=d[4]}
+ C {devices/iopin.sym} 310 -500 2 0 {name=p5 lab=vss}
+ C {devices/ipin.sym} 310 -560 0 0 {name=p8 lab=d[4:0]}
+ C {devices/opin.sym} 1310 -710 0 0 {name=p1 lab=drain}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 420 -560 0 0 {name=M4[7:0]
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 420 -560 0 0 {name=M4[7:0]
+ L=0.3
+ W=1
+ nf=1
+@@ -62,7 +62,7 @@ model=nfet_01v8_lvt
+ spiceprefix=X
+ }
+ C {devices/lab_wire.sym} 590 -560 0 0 {name=l1 sig_type=std_logic lab=d[3]}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 610 -560 0 0 {name=M3[3:0]
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 610 -560 0 0 {name=M3[3:0]
+ L=0.3
+ W=1
+ nf=1
+@@ -77,7 +77,7 @@ model=nfet_01v8_lvt
+ spiceprefix=X
+ }
+ C {devices/lab_wire.sym} 780 -560 0 0 {name=l2 sig_type=std_logic lab=d[2]}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 800 -560 0 0 {name=M2[1:0]
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 800 -560 0 0 {name=M2[1:0]
+ L=0.3
+ W=1
+ nf=1
+@@ -92,7 +92,7 @@ model=nfet_01v8_lvt
+ spiceprefix=X
+ }
+ C {devices/lab_wire.sym} 970 -560 0 0 {name=l3 sig_type=std_logic lab=d[1]}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 990 -560 0 0 {name=M1
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 990 -560 0 0 {name=M1
+ L=0.3
+ W=1
+ nf=1
+@@ -106,7 +106,7 @@ sa=0 sb=0 sd=0
+ model=nfet_01v8_lvt
+ spiceprefix=X}
+ C {devices/lab_wire.sym} 1160 -560 0 0 {name=l4 sig_type=std_logic lab=d[0]}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 1180 -560 0 0 {name=M0
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 1180 -560 0 0 {name=M0
+ L=0.3
+ W=1
+ nf=1
+diff --git a/xschem/sar_10b/control/cmos_cells_digital.sp b/xschem/sar_10b/control/cmos_cells_digital.sp
+index 2353e4c..07cad6f 100644
+--- a/xschem/sar_10b/control/cmos_cells_digital.sp
++++ b/xschem/sar_10b/control/cmos_cells_digital.sp
+@@ -1,7 +1,7 @@
+ .SUBCKT BUF A Y
+ .model buffer d_buffer
+ Abuf A Y buffer
+-.ENDS NOT
++.ENDS BUF
+ 
+ .SUBCKT NOT A Y
+ .model not d_inverter
+diff --git a/xschem/sar_10b/control/sarlogic.sch b/xschem/sar_10b/control/sarlogic.sch
+index ec4ca18..b7c8c79 100644
+--- a/xschem/sar_10b/control/sarlogic.sch
++++ b/xschem/sar_10b/control/sarlogic.sch
+@@ -11,7 +11,7 @@ Xuut dclk drstn den dcomp dcal dvalid dres0 dres1 dres2 dres3 dres4 dres5 dres6
+ Aad [clk rstn en comp cal] [dclk drstn den dcomp dcal] adc_buff
+ Ada1 [dctlp0 dctlp1 dctlp2 dctlp3 dctlp4 dctlp5 dctlp6 dctlp7 dctlp8 dctlp9] [ctlp_0_ ctlp_1_ ctlp_2_ ctlp_3_ ctlp_4_ ctlp_5_ ctlp_6_ ctlp_7_ ctlp_8_ ctlp_9_] dac_buff
+ Ada2 [dctln0 dctln1 dctln2 dctln3 dctln4 dctln5 dctln6 dctln7 dctln8 dctln9] [ctln_0_ ctln_1_ ctln_2_ ctln_3_ ctln_4_ ctln_5_ ctln_6_ ctln_7_ ctln_8_ ctln_9_] dac_buff
+-Ada3 [dres0 dres1 dres2 dres3 dres4 dres5 dres6 dres7 dres8 dres9 dsamp dclkc] [res0 res1 res2 res3 res4 res5 res6 res7 res8 res9 sample clkc] dac_buff
++Ada3 [dres0 dres1 dres2 dres3 dres4 dres5 dres6 dres7 dres8 dres9 dsamp dclkc] [result_0_ result_1_ result_2_ result_3_ result_4_ result_5_ result_6_ result_7_ result_8_ result_9_ sample clkc] dac_buff
+ Ada4 [dtrim4 dtrim3 dtrim2 dtrim1 dtrim0 dtrimb4 dtrimb3 dtrimb2 dtrimb1 dtrimb0] [trim_4_ trim_3_ trim_2_ trim_1_ trim_0_ trimb_4_ trimb_3_ trimb_2_ trimb_1_ trimb_0_ ] dac_buff
+ Ada5 [dvalid] [valid] dac_buff
+ }
+@@ -59,12 +59,12 @@ C {xschem/symbols/devices/ipin.sym} 460 -170 2 0 {name=p7 lab=comp}
+ C {xschem/symbols/devices/ipin.sym} 460 -150 2 0 {name=p8 lab=cal}
+ C {xschem/symbols/devices/ipin.sym} 460 -130 2 0 {name=p9 lab=en}
+ C {xschem/symbols/devices/ipin.sym} 460 -110 2 0 {name=p10 lab=clk}
+-C {xschem/symbols/devices/ipin.sym} 460 -80 2 0 {name=p11 lab=result[9:0]}
++C {xschem/symbols/devices/opin.sym} 460 -80 2 0 {name=p11 lab=result[9:0]}
+ C {xschem/symbols/devices/ipin.sym} 460 -50 2 0 {name=p13 lab=rstn}
+ C {devices/code.sym} -180 -130 0 0 {name=INCLUDES only_toplevel=false 
+ format="tcleval(@value )"
+-value=".include \\\\$::DESIGN_PATH\\\\/sar_10b/control/cmos_cells_digital.sp
+-.include \\\\$::DESIGN_PATH\\\\/sar_10b/control/sarlogic.sp
++value=".include $::DESIGN_PATH/sar_10b/control/cmos_cells_digital.sp
++.include $::DESIGN_PATH/sar_10b/control/sarlogic.sp
+ "}
+ C {xschem/symbols/devices/noconn.sym} 150 -280 0 1 {name=l1}
+ C {xschem/symbols/devices/iopin.sym} 120 -280 0 1 {name=p14 lab=dvdd}
+diff --git a/xschem/sar_10b/control/sarlogic.sym b/xschem/sar_10b/control/sarlogic.sym
+index 824df30..76da0ac 100644
+--- a/xschem/sar_10b/control/sarlogic.sym
++++ b/xschem/sar_10b/control/sarlogic.sym
+@@ -32,7 +32,7 @@ B 5 297.5 -142.5 302.5 -137.5 {name=cal dir=in }
+ B 5 297.5 -122.5 302.5 -117.5 {name=en dir=in }
+ B 5 -2.5 -112.5 2.5 -107.5 {name=ctlp[9:0] dir=out }
+ B 5 297.5 -92.5 302.5 -87.5 {name=clk dir=in }
+-B 5 -2.5 -42.5 2.5 -37.5 {name=result[9:0] dir=in }
++B 5 -2.5 -42.5 2.5 -37.5 {name=result[9:0] dir=out }
+ B 5 -2.5 -92.5 2.5 -87.5 {name=ctln[9:0] dir=out }
+ B 5 -2.5 -22.5 2.5 -17.5 {name=valid dir=out}
+ B 5 297.5 -72.5 302.5 -67.5 {name=rstn dir=in }
+diff --git a/xschem/sar_10b/latch/latch.sch b/xschem/sar_10b/latch/latch.sch
+index 59cdc3a..09e812f 100644
+--- a/xschem/sar_10b/latch/latch.sch
++++ b/xschem/sar_10b/latch/latch.sch
+@@ -56,7 +56,7 @@ C {devices/lab_wire.sym} 590 -780 1 0 {name=l6 sig_type=std_logic lab=vdd}
+ C {logic/inv_lvt.sym} 300 -740 0 0 {name=x4}
+ C {devices/lab_wire.sym} 190 -740 3 0 {name=l7 sig_type=std_logic lab=vss}
+ C {devices/lab_wire.sym} 190 -780 3 1 {name=l8 sig_type=std_logic lab=vdd}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 290 -760 0 0 {name=M3
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 290 -760 0 0 {name=M3
+ L=0.4
+ W=1
+ nf=1
+@@ -69,7 +69,7 @@ nrd="'0.29 / W'" nrs="'0.29 / W'"
+ sa=0 sb=0 sd=0
+ model=nfet_01v8_lvt
+ spiceprefix=X}
+-C {sky130_primitives/nfet_01v8_lvt.sym} 490 -760 0 1 {name=M1
++C {sky130_fd_pr/nfet_01v8_lvt.sym} 490 -760 0 1 {name=M1
+ L=0.4
+ W=1
+ nf=1
+diff --git a/xschem/tb/sar_10b/tr_sar.sch b/xschem/tb/sar_10b/tr_sar.sch
+index a02ffd3..5500c19 100644
+--- a/xschem/tb/sar_10b/tr_sar.sch
++++ b/xschem/tb/sar_10b/tr_sar.sch
+@@ -69,13 +69,7 @@ name=STDCELLS
+ only_toplevel=false 
+ format="tcleval( @value )"
+ value="
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/inv/sky130_fd_sc_hd__inv_4.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/decap/sky130_fd_sc_hd__decap_8.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/decap/sky130_fd_sc_hd__decap_3.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/buf/sky130_fd_sc_hd__buf_1.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/inv/sky130_fd_sc_hd__inv_1.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/inv/sky130_fd_sc_hd__inv_2.spice
+-.include \\\\$::SKYWATER_STDCELLS\\\\/cells/tap/sky130_fd_sc_hd__tap_2.spice"
++.include $::SKYWATER_STDCELLS/sky130_fd_sc_hd.spice"
+ }
+ C {devices/code.sym} 20 -140 0 0 {
+ name=NGSPICE 
+@@ -146,10 +140,10 @@ value="*----------------------------------------
+ * Simulation inputs
+ *----------------------------------------
+ .param MC_SWITCH=0
+-.param vin=0
++.param vin=-0.9
+ .param vcm=0.9
+-.param vsigp=\\"\{vcm + vin/2\}\\"
+-.param vsign=\\"\{vcm - vin/2\}\\"
++.param vsigp=\{vcm + vin/2\}
++.param vsign=\{vcm - vin/2\}
+ *----------------------------------------
+ 
+ 
+@@ -163,16 +157,16 @@ run
+ *----------------------------------------
+ * Measurements
+ *----------------------------------------
+-meas tran d0 find v(xsar.xlogic.res0) at=23.4e-6
+-meas tran d1 find v(xsar.xlogic.res1) at=23.4e-6
+-meas tran d2 find v(xsar.xlogic.res2) at=23.4e-6
+-meas tran d3 find v(xsar.xlogic.res3) at=23.4e-6
+-meas tran d4 find v(xsar.xlogic.res4) at=23.4e-6
+-meas tran d5 find v(xsar.xlogic.res5) at=23.4e-6
+-meas tran d6 find v(xsar.xlogic.res6) at=23.4e-6
+-meas tran d7 find v(xsar.xlogic.res7) at=23.4e-6
+-meas tran d8 find v(xsar.xlogic.res8) at=23.4e-6
+-meas tran d9 find v(xsar.xlogic.res9) at=23.4e-6
++meas tran d0 find v(result_0_) at=23.4e-6
++meas tran d1 find v(result_1_) at=23.4e-6
++meas tran d2 find v(result_2_) at=23.4e-6
++meas tran d3 find v(result_3_) at=23.4e-6
++meas tran d4 find v(result_4_) at=23.4e-6
++meas tran d5 find v(result_5_) at=23.4e-6
++meas tran d6 find v(result_6_) at=23.4e-6
++meas tran d7 find v(result_7_) at=23.4e-6
++meas tran d8 find v(result_8_) at=23.4e-6
++meas tran d9 find v(result_9_) at=23.4e-6
+ 
+ meas tran vpmax max xsar.vp
+ meas tran vpmin min xsar.vp
+@@ -258,7 +252,7 @@ only_toplevel=true
+ format="tcleval( @value )"
+ spice_ignore="tcleval($cmdline_ignore)"
+ value="* FET CORNERS
+-.include \\\\$::SKYWATER_MODELS\\\\/corners/tt.spice
++.lib $::SKYWATER_MODELS/sky130.lib.spice tt
+ *.include \\\\$::SKYWATER_MODELS\\\\/corners/ff.spice
+ *.include \\\\$::SKYWATER_MODELS\\\\/corners/ss.spice
+ *.include \\\\$::SKYWATER_MODELS\\\\/corners/sf.spice
+diff --git a/xschem/xschemrc b/xschem/xschemrc
+index 3b753a3..a14584a 100644
+--- a/xschem/xschemrc
++++ b/xschem/xschemrc
+@@ -5,3 +5,13 @@ if {![info exists PDK]} {
+ 
+ # Add current directory to xschem library path
+ append XSCHEM_LIBRARY_PATH :[file dirname [info script]]
++
++# CHIPUS: caminhos relativos ao arquivo, sem depender do diretorio do terminal.
++set DESIGN_PATH [file normalize [file dirname [info script]]]
++# Organizacao open_pdks presente no UNIC-CASS (nao o antigo layout cells/).
++set SKYWATER_MODELS [file join $env(PDK_ROOT) $env(PDK) libs.tech ngspice]
++set SKYWATER_STDCELLS [file join $env(PDK_ROOT) $env(PDK) libs.ref sky130_fd_sc_hd spice]
++# Os vetores dos adaptadores XSPICE usam ctlp_0_, ctln_0_, trim_0_, etc.
++set bus_replacement_char {__}
++# O testbench usa esta chave para habilitar seu bloco de corner.
++if {![info exists cmdline_ignore]} {set cmdline_ignore false}
+diff --git a/CHIPUS-ADAPTATION.md b/CHIPUS-ADAPTATION.md
+new file mode 100644
+index 0000000..12f37b7
+--- /dev/null
++++ b/CHIPUS-ADAPTATION.md
+@@ -0,0 +1,94 @@
++# Adaptação local do teste SAR ao UNIC-CASS
++
++Data: 2026-11-16. Origem: https://github.com/efabless/sky130_cw_ip,
++revisão `9f21b1c5f3ec63a3006bba63fbe757b25f3bd55b`.
++
++Escopo: compatibilidade do testbench `xschem/tb/sar_10b/tr_sar.sch`
++com o SKY130A instalado no contêiner CHIPUS. Não é uma nova arquitetura
++do ADC e não qualifica conversão, desempenho analógico, síntese ou layout.
++
++## Alterações e motivos
++
++| Arquivo | Adaptação |
++| --- | --- |
++| `xschem/xschemrc` | Define `DESIGN_PATH` a partir da localização do arquivo; deriva as bibliotecas de `PDK_ROOT`/`PDK`; usa `bus_replacement_char {__}` para os vetores XSPICE; define `cmdline_ignore=false` quando ausente. |
++| `xschem/tb/sar_10b/tr_sar.sch` | Usa a biblioteca agregada `sky130_fd_sc_hd.spice` e `.lib .../sky130.lib.spice tt`; as dez medições passam a observar `result_0_` a `result_9_` no topo. |
++| `xschem/sar_10b/latch/latch.sch` | Substitui duas referências `sky130_primitives/` por `sky130_fd_pr/`. |
++| `xschem/sar_10b/comparator/comparator.sch` | Mesma atualização em onze referências de transistores. |
++| `xschem/sar_10b/comparator/trim.sch` | Mesma atualização em cinco referências, que representam dezesseis transistores após expansão dos vetores. |
++| `xschem/sar_10b/control/sarlogic.sch` | Resolve os includes locais por Tcl; conecta os dez resultados de `Ada3` às portas `result_0_` a `result_9_`; declara resultado como saída. |
++| `xschem/sar_10b/control/sarlogic.sym` | Corrige a direção do terminal `result[9:0]` para saída. |
++| `xschem/sar_10b/control/cmos_cells_digital.sp` | Corrige o fechamento da definição `BUF`, antes escrito `.ENDS NOT`, para `.ENDS BUF`. |
++
++Preservados: valores de L/W, multiplicidades, posições/orientações dos MOS,
++estímulos, alimentações, parâmetros de entrada, período de clock, sequência
++da lógica SAR, análise transitória de 25 us e instante das medições de 23,4 us.
++As opções de corners comentadas permanecem como histórico: não foram
++adaptadas nem verificadas para outros corners.
++
++## Inicialização do Ngspice
++
++Luiz selecionou, no contêiner atual:
++
++```text
++~/.spiceinit -> /opt/pdks/sky130A/libs.tech/ngspice/spinit
++```
++
++Antes o link apontava para a inicialização do IHP, que tentava carregar
++arquivos OSDI inexistentes no SKY130. A troca do link não modifica o PDK.
++Ela é um ajuste no contêiner atual, não uma alteração persistida na imagem;
++o inicializador do ambiente ainda precisa selecionar isso de forma permanente.
++
++## Conferência realizada
++
++Gerada somente a netlist, com o Xschem instalado em
++`/opt/xschem/313acc8/bin/xschem`, no contêiner
++`chipus/unic-cass-tools:1.1.0-riscv`:
++
++```bash
++# Execute no Docker. A partir da raiz chipus-soc:
++mkdir -p mini-SoC/build/adc
++adc_build_dir="$PWD/mini-SoC/build/adc"
++cd ip-candidates/analog/sky130_cw_ip/xschem
++\xschem -n -q -x -r --pipe --rcfile ./xschemrc \
++  -o "$adc_build_dir" -l "$adc_build_dir/netlist.log" \
++  tb/sar_10b/tr_sar.sch
++```
++
++`-n` gera netlist; `-q` sai ao terminar; `-x` dispensa a GUI.
++`-r --pipe` permite a execução com entrada/saída redirecionadas.
++Não foi usada a opção de simulação `-S`.
++
++Resultado da geração: retorno zero. Artefatos regeneráveis em
++`mini-SoC/build/adc/tr_sar.spice` e `netlist.log`, fora dos fontes.
++
++Conferências estáticas na netlist final:
++
++- nenhuma marcação `IS MISSING`;
++- nenhuma variável `$::...` não resolvida em linhas ativas;
++- quatro includes/bibliotecas ativos existentes e legíveis por `designer`;
++- dois MOS no latch, onze no comparador e dezesseis no trim;
++- saídas dos cinco `dac_bridge` correspondem às portas de `sarlogic`;
++- dez medições referenciam o resultado externo do ADC.
++
++O Xschem também emitiu aviso de porta TCP do bespice já ocupada durante
++a execução paralela à GUI existente. A netlist foi gerada, mas esse aviso
++não foi tratado nem representa aprovação da conectividade elétrica.
++Não se afirma ausência de todos os avisos ERC a partir dessas conferências.
++
++## Retomada com Luiz
++
++Fechar a instância antiga do Xschem sem sobrescrever os arquivos alterados
++externamente. Reabrir com a configuração local para carregar também a nova
++convenção dos nomes de vetores:
++
++```bash
++cd ~/shared/chipus-soc/ip-candidates/analog/sky130_cw_ip/xschem
++\xschem --rcfile ./xschemrc tb/sar_10b/tr_sar.sch
++```
++
++Gerar a netlist na GUI e revisar os avisos restantes. A próxima etapa é
++executar o Ngspice acompanhado, conferir que a análise termina e observar
++`valid`, `result[9:0]` e os controles. Não foi executada nova simulação
++transitória nesta adaptação. Ainda não existe resultado de meia escala
++validado, macro ADC integrada ao SoC ou contrato de registradores aprovado.

@@ -1,5 +1,25 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
+> **Estado atual — 2026-11-30:** integração pausada para repasse ao novo orientador.
+> Além da memória, foram demonstrados três pontos do SAR no Ngspice
+> (−0,9 / 0 / +0,9 V → 255 / 511 / 768, valid alto em 23,4 us) e o capturador
+> digital isolado no host/WSL e Docker (PASS, exit=0, 9 us).
+> Ver [testes do ADC](adc-tests.md) e [referências](references.md).
+> O topo ainda não integra ADC; o regbank/RDL e o mapa de acesso são propostas.
+> A base de laboratório `0x20000000` e o clock comum de 1 MHz não foram aprovados
+> como contrato de integração. O teste isolado usa 1 MHz, sem qualificar CDC.
+> As seções datadas abaixo são histórico; não indicam novas tarefas autorizadas.
+
+> **Ponto de retomada — 2026-11-16:** memória comportamental encerrada como
+> exercício dirigido. Luiz executou escrita/leitura inicial, 1024 posições,
+> preload HEX, checker negativo, resets e handshake. O arquivo atual verifica
+> somente quatro leituras e não é regressão dos exercícios anteriores.
+> Evidências e limites: [memory-tests.md](memory-tests.md).
+> Não houve nova validação CPU/wrapper/SRAM física nesta consolidação.
+> Próxima etapa: tabela do regbank SAR ADC e esclarecimento do bloco de
+> “configuração do RISC-V”, antes de avaliar SystemRDL/PeakRDL-regblock.
+> Não há novo contrato ADC, bus, endereço ou RTL aprovado por esta nota.
+
 > **Entrega revisada — 2026-10-21:** wrapper nativo com backend comportamental
 > de 4 KiB e teste isolado, mais comparação do mesmo firmware direto/via wrapper.
 > `make -B test-wrapper` passou na branch e na main em Docker: 57 transações,
@@ -55,12 +75,13 @@ capacidade; a organização final depende da macro e das necessidades de firmwar
 | --- | --- | --- |
 | PicoRV32 upstream | revisão `ef203c2b0a3fb793280f5114941416c425c5b461`; `ALL TESTS PASSED.` relatado no Docker em 2026-10-06 | repetir com configuração e instruções registradas; sem cobertura completa da ISA |
 | Sistema local RV32I | 2026-10-13: 80 palavras, `tohost=1`, 386 ciclos, `exit=0` | caminho dirigido, M/C/IRQ desabilitados |
-| Memória local | palavra completa, byte strobes e última palavra passaram | RAM comportamental de 4 KiB, não macro SRAM |
-| Regressão | `make test`; auditoria `make -B test` | falhas dirigidas, reset em execução e protocolo ainda pendentes |
+| Memória local | exercícios dirigidos concluídos, incluindo 1024 posições, HEX, checker negativo, resets e handshake; ver memory-tests.md | RAM comportamental de 4 KiB, não macro; TB atual executa apenas quatro leituras |
+| Regressão | `make test` e `make -B test` pertencem ao baseline CPU/memória histórico | não há regressão dos sete exercícios; cenários de sistema não foram reexecutados nesta consolidação |
 | Waveform | VCD de 144 KiB gerado com PASS | geração não comprova revisão visual ou cobertura |
 | Síntese/layout anteriores | evidências em `experiments/picorv32-learning/` | configuração distinta; violações elétricas permanecem, sem signoff |
 | SRAM OpenRAM | integração experimental autorizada pelo grupo | DRC/LVS ainda pendentes |
-| ADC | prioridade confirmada | contrato digital e integração CPU pendentes |
+| SAR ADC de referência | três pontos Ngspice e valid observados por Luiz; ver adc-tests.md | não integrado à CPU; precisão, faixa completa e síntese digital pendentes |
+| Capturador ADC | teste dirigido PASS no host/WSL e Docker, exit=0, 9 us | isolado, síncrono; sem CDC, bus ou controle da conversão |
 | `picoRV32_caravel` | clonado e revisado em 2026-10-15; revisão `542aeb2cf1f6e0ca1b4d414eb104ac9b5b607fde` | SoC completo `UNTESTED`; dois defeitos de ACK reproduzidos no árbitro isolado |
 
 Organização atualizada em 2026-10-19: `sw/` para firmware, `sim/` para testes,
@@ -265,6 +286,13 @@ compilação ou ferramenta ausente. Reexecutar o smoke positivo após cada alter
 determinístico; sem alegar conformidade completa da ISA.
 
 ### Marco B — Firmar a interface CPU–ADC
+
+**Próxima atividade didática após a memória:** esclarecer se “configuração do
+RISC-V” significa registradores do sistema ou interface de acesso; revisar a
+tabela do regbank e só depois descrever em SystemRDL/avaliar PeakRDL-regblock.
+O gerador não escolhe o barramento. Validar sua saída num exemplo mínimo antes
+de integrá-la. Esta atividade não instala ferramentas nem implementa o regbank
+automaticamente. Ver o ponto de retomada em [memory-tests.md](memory-tests.md).
 
 Com Lucas e AMS, definir portas, largura da amostra, clocks, reset, início e fim de
 conversão e leitura. `start/busy/done/data` e registradores de controle/status/dados

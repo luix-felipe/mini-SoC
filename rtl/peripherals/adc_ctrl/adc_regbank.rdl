@@ -1,0 +1,63 @@
+// CHIPUS: mapa local proposto para o regbank do SAR ADC.
+// Referencia funcional: esboco de Tinoco e docs/adc-regbank.md.
+// ADC de referencia: efabless/sky130_cw_ip/verilog/sarlogic/sarlogic.v.
+// Propriedades: https://peakrdl-regblock.readthedocs.io/en/latest/props/field.html
+//
+// Este arquivo e uma descricao SystemRDL, nao RTL gerado ou integracao pronta.
+// Os enderecos sao offsets locais; BASE_ADC e a interface de bus estao pendentes.
+// Clock/reset, CDC, aceitacao de pedidos e deteccao de conclusao ficam no controle
+// de integracao, a ser definido. Nao ligar os campos diretamente ao ADC sem isso.
+
+addrmap adc_regbank {
+    name = "Regbank do SAR ADC";
+    desc = "Mapa local proposto: SOC, EOC e DOUT. Nao define endereco-base do SoC.";
+
+    // Cada registrador e uma palavra de 32 bits (4 bytes).
+    default regwidth = 32;
+
+    // Bits nao declarados sao reservados, com leitura zero onde permitida.
+    rsvdset = false;
+    rsvdsetX = false;
+
+    reg {
+        name = "SOC - Start Of Conversion";
+        desc = "Comando de solicitacao; nao e uma habilitacao permanente do ADC.";
+
+        field {
+            name = "START";
+            desc = "Escrever 1 gera solicitacao no clock do regbank; o controle externo decide sua aceitacao.";
+            sw = w;                  // CPU escreve o comando.
+            hw = r;                  // Controle observa o valor gerado.
+            reset = 1'b0;
+            singlepulse = true;      // Retorno automatico a zero apos a escrita.
+        } start[0:0];
+    } soc @ 0x00;
+
+    reg {
+        name = "EOC - End Of Conversion";
+        desc = "Estado da conversao solicitada, somente leitura pela CPU.";
+
+        field {
+            name = "DONE";
+            desc = "Controle escreve 0 ao aceitar SOC e 1 na nova conclusao; leitura da CPU nao limpa.";
+            sw = r;                  // CPU consulta o estado.
+            hw = w;                  // Controle fornece o proximo estado.
+            reset = 1'b0;
+            we = true;               // Sem habilitacao de escrita, conserva DONE.
+        } done[0:0];
+    } eoc @ 0x04;
+
+    reg {
+        name = "DOUT - Digital Output";
+        desc = "Ultima amostra concluida. Bits reservados [31:10] retornam zero.";
+
+        field {
+            name = "RESULT";
+            desc = "Codigo bruto de 10 bits; controle habilita captura apenas na conclusao, coerente com DONE.";
+            sw = r;                  // CPU le a amostra armazenada.
+            hw = w;                  // Controle apresenta a amostra concluida.
+            reset = 10'h000;
+            we = true;               // Nao acompanha os valores intermediarios.
+        } result[9:0];
+    } dout @ 0x08;
+};

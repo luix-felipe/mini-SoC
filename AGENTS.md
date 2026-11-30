@@ -1,6 +1,79 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Contexto portátil para agentes de código. Última atualização: **2026-10-21**.
+> Contexto portátil para agentes de código. Última atualização: **2026-11-30**.
+
+## Atualização prioritária — repasse ao novo orientador
+
+Luiz pausou a integração para organizar o Git e preparar uma apresentação ao novo
+orientador. A autorização atual é registrar o trabalho e os links das referências
+no repositório; não autoriza commit/push, mudança de branch, novas simulações,
+instalações ou criação da apresentação sem as próximas instruções dele.
+
+Ler primeiro `README.md`, `docs/adc-tests.md` e `docs/references.md`.
+A CPU adotada permanece PicoRV32; Croc/Ibex são histórico. O estado atual é:
+
+- memória comportamental: exercícios dirigidos concluídos; o TB atual executa
+  quatro leituras, não todos os cenários anteriores;
+- SAR de `efabless/sky130_cw_ip`, revisão
+  `9f21b1c5f3ec63a3006bba63fbe757b25f3bd55b`: Luiz executou o teste Ngspice
+  adaptado ao UNIC-CASS. Para −0,9 / 0 / +0,9 V diferenciais observou
+  códigos 255 / 511 / 768 e valid alto em 23,4 us. É smoke dirigido de três
+  pontos, não caracterização analógica, síntese ou integração ao processador;
+- capturador `rtl/peripherals/adc_ctrl/adc_result_capture.sv` e TB
+  `sim/tb/tb_adc_result_capture.sv`: PASS no host/WSL e Docker,
+  `exit=0`, término em 9 us. Testados reset, valid, retenção, clear e prioridade.
+  Entradas síncronas ao mesmo clock; não há CDC qualificado;
+- os modelos SPICE/XSPICE e `verilog/sarlogic/sarlogic.v` não têm equivalência
+  demonstrada: no teste elétrico valid foi pulso; o Verilog consultado retém valid;
+- o topo `picorv32_system` ainda contém somente CPU, memória e tohost.
+  Não há controle/conversão ADC por firmware nem macro SRAM real integrada;
+- tabela/RDL de registradores são rascunhos. A base `0x20000000`, os três offsets,
+  o clock comum de 1 MHz e a política de pedidos foram propostos em conversa,
+  mas a integração foi pausada antes de sua aprovação. Não implementá-los como
+  contratos já decididos. A frequência de 1 MHz foi usada nos testes isolados;
+- adaptações do clone ADC externo estão preservadas em
+  `patches/sky130_cw_ip-uniccass.patch`. O patch foi aplicado a uma cópia temporária
+  da revisão original e reproduziu os nove arquivos do clone, sem nova simulação.
+
+As evidências de execução acima foram enviadas por Luiz. A consolidação documental
+de 2026-11-30 não reexecutou os testes. Preservar suas edições de RTL/TB.
+Trabalhar acompanhado; “prossiga” orienta o próximo passo, não autoriza todo o lab.
+João responde por sua própria verificação; não recriar pyUVM na trilha de Luiz.
+As notas datadas abaixo preservam o histórico e cedem a esta atualização.
+
+## Atualização prioritária — fechamento didático da memória
+
+Leia `docs/memory-tests.md` antes de retomar o laboratório. Luiz executou e enviou
+resultados de cinco palavras, 1024 posições, preload de 80 palavras HEX, erro
+proposital do checker, reset entre transações, reset durante leitura e handshake.
+A etapa da memória comportamental está encerrada como `SMOKE-PASS` dirigido,
+não como qualificação de SRAM física, ISA ou SoC.
+
+O arquivo atual `sim/tb/tb_simple_memory.sv` executa **somente quatro leituras**
+com contador/monitor de handshake e watchdog de 200 ciclos. Precisa do HEX
+existente e usa `FW_WORD_COUNT=80`. Os cenários foram substituídos, não há uma
+regressão automática de todas as versões. O log final local coincide com o enviado:
+quatro pedidos/quatro conclusões, PASS e $finish em 210 ns. O trecho não registra
+o exit do shell. Não inventar código de saída, versões ou novas execuções.
+
+Próxima atividade acordada: regbank para o SAR ADC. Primeiro esclarecer o sentido
+de “configuração do RISC-V”, confirmar interface do Carlos e descrever a tabela
+de campos/offsets/acesso/reset/efeitos; depois avaliar SystemRDL/PeakRDL-regblock
+com exemplo mínimo e suporte do simulador. Não congelar bus, mapa, calibração,
+clock ou protocolo ADC a partir do modelo experimental antigo.
+Não implementar regbank ou instalar PeakRDL por causa desta atualização.
+
+Luiz quer escrever e executar acompanhado. “Prossiga” significa orientar o próximo
+passo, não executar todo o laboratório. Alterações, testes, commit/push e mudanças
+de branch exigem autorização explícita. João trabalha em arquivos próprios:
+pyUVM/cocotb e cobertura DV não fazem parte da trilha de Luiz; menções abaixo
+pertencem ao histórico, não são tarefas a recriar para ele.
+
+A consolidação foi autorizada para documentação no workspace atual, que está na
+`main`; não houve troca de branch, sincronização com outra branch, commit/push,
+alteração de RTL/TB/receitas ou nova simulação. Preservar as alterações do usuário.
+As seções datadas anteriores abaixo permanecem como histórico quando conflitarem
+com este ponto de retomada.
 
 ## 1. Missão
 
@@ -14,6 +87,7 @@ Antes de modificar o projeto, leia:
 
 - `README.md` — estrutura atual e entrada única dos comandos;
 - `docs/architecture.md` — decisão arquitetural, marcos e critérios de merge;
+- `docs/memory-tests.md` — fechamento da memória, evidências e cenário atual;
 - `docs/firmware-flow.md` — aula do fluxo de firmware aprendida com PicoRV32;
 - `docs/memory-wrapper.md` — entrega nativa comportamental e evidência para alinhamento;
 - `experiments/picorv32-learning/README.md` e `SINTESE.md` — evidência do laboratório.
@@ -162,7 +236,8 @@ Próximas atividades de Luiz:
 
 1. mapear `picosoc/`: CPU, decode, interface nativa, SRAM, SPI, UART e `iomem`;
 2. reproduzir testes upstream de instruções e registrar parâmetros/flags;
-3. testar FAIL deliberado, acesso não mapeado, reset em execução, instrução ilegal e handshake;
+3. usar o fechamento da memória em `docs/memory-tests.md`; manter acesso não mapeado,
+   reset/instrução ilegal com CPU e protocolo integrado como atividades de sistema distintas;
 4. discutir com Lucas e AMS o contrato digital do ADC e a escolha de conexão;
 5. demonstrar CPU + modelo ADC por firmware com autocheck e timeout.
 
