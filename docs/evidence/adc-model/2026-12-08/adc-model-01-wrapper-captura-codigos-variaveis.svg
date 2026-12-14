@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="710" viewBox="0 0 1600 710">
+<rect width="1600" height="710" fill="#14202a"/>
+<text x="40" y="45" fill="white" font-family="sans-serif" font-size="27">Modelo ADC → wrapper → captura · códigos variáveis</text>
+<text x="40" y="82" fill="#b6c8dc" font-family="sans-serif" font-size="18">Recorte do VCD real · simulação Icarus no Docker · clock de 1 MHz</text>
+<text x="35" y="167" fill="white" font-family="monospace" font-size="19">en</text>
+<path d="M 240.00 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 145 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 240.00 150 V 182 M 240.00 182 H 283.67" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 283.67 150 V 182 M 283.67 150 H 327.33" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 327.33 150 V 182 M 327.33 182 H 895.00" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 895.00 150 V 182 M 895.00 150 H 938.67" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 938.67 150 V 182 M 938.67 182 H 1506.33" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 1506.33 150 V 182 M 1506.33 150 H 1550.00" stroke="#76dfca" fill="none" stroke-width="2"/>
+<text x="35" y="242" fill="white" font-family="monospace" font-size="19">stimulus</text>
+<path d="M 240.00 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 220 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<rect x="240.00" y="225" width="43.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="245.00" y="248" font-family="monospace" font-size="19" fill="white">0</text>
+<rect x="283.67" y="225" width="43.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="288.67" y="248" font-family="monospace" font-size="19" fill="white">500</text>
+<rect x="327.33" y="225" width="567.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="332.33" y="248" font-family="monospace" font-size="19" fill="white">523</text>
+<rect x="895.00" y="225" width="43.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="900.00" y="248" font-family="monospace" font-size="19" fill="white">508</text>
+<rect x="938.67" y="225" width="567.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="943.67" y="248" font-family="monospace" font-size="19" fill="white">515</text>
+<rect x="1506.33" y="225" width="43.67" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="1511.33" y="248" font-family="monospace" font-size="19" fill="white">496</text>
+<text x="35" y="317" fill="white" font-family="monospace" font-size="19">valid</text>
+<path d="M 240.00 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 295 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 240.00 300 V 332 M 240.00 332 H 785.83" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 785.83 300 V 332 M 785.83 300 H 829.50" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 829.50 300 V 332 M 829.50 332 H 1397.17" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 1397.17 300 V 332 M 1397.17 300 H 1440.83" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 1440.83 300 V 332 M 1440.83 332 H 1550.00" stroke="#76dfca" fill="none" stroke-width="2"/>
+<text x="35" y="392" fill="white" font-family="monospace" font-size="19">result</text>
+<path d="M 240.00 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 370 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<rect x="240.00" y="375" width="545.83" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="245.00" y="398" font-family="monospace" font-size="19" fill="white">0</text>
+<rect x="785.83" y="375" width="611.33" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="790.83" y="398" font-family="monospace" font-size="19" fill="white">500</text>
+<rect x="1397.17" y="375" width="152.83" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="1402.17" y="398" font-family="monospace" font-size="19" fill="white">508</text>
+<text x="35" y="467" fill="white" font-family="monospace" font-size="19">captured_sample</text>
+<path d="M 240.00 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 445 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<rect x="240.00" y="450" width="589.50" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="245.00" y="473" font-family="monospace" font-size="19" fill="white">0</text>
+<rect x="829.50" y="450" width="611.33" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="834.50" y="473" font-family="monospace" font-size="19" fill="white">500</text>
+<rect x="1440.83" y="450" width="109.17" height="32" fill="#253b53" stroke="#88b4ec"/>
+<text x="1445.83" y="473" font-family="monospace" font-size="19" fill="white">508</text>
+<text x="35" y="542" fill="white" font-family="monospace" font-size="19">done</text>
+<path d="M 240.00 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 458.33 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 676.67 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 895.00 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1113.33 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1331.67 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 1550.00 520 v 45" stroke="#45596c" stroke-dasharray="3 4"/>
+<path d="M 240.00 525 V 557 M 240.00 557 H 829.50" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 829.50 525 V 557 M 829.50 525 H 916.83" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 916.83 525 V 557 M 916.83 557 H 1440.83" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 1440.83 525 V 557 M 1440.83 525 H 1528.17" stroke="#76dfca" fill="none" stroke-width="2"/>
+<path d="M 1528.17 525 V 557 M 1528.17 557 H 1550.00" stroke="#76dfca" fill="none" stroke-width="2"/>
+<text x="240.00" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">6</text>
+<text x="458.33" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">11</text>
+<text x="676.67" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">16</text>
+<text x="895.00" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">21</text>
+<text x="1113.33" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">26</text>
+<text x="1331.67" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">31</text>
+<text x="1550.00" y="635" text-anchor="middle" fill="white" font-family="sans-serif" font-size="18">36</text>
+<text x="900" y="670" text-anchor="middle" fill="white" font-family="sans-serif" font-size="19">Tempo (µs)</text>
+</svg>

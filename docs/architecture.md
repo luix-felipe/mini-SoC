@@ -1,6 +1,11 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
-> **Estado atual — 2026-11-30:** integração pausada para repasse ao novo orientador.
+> **Estado atual — 2026-12-12:** o [banco de registradores do ADC](adc-regbank.md)
+> foi gerado a partir de SystemRDL e passou no teste isolado no Verilator. O
+> modelo digital do ADC e seu capturador passaram no teste anterior. A janela
+> global, o adaptador do barramento e a conexão do banco ao topo estão pendentes.
+
+> **Registro de 2026-11-30:** integração pausada para repasse ao novo orientador.
 > Além da memória, foram demonstrados três pontos do SAR no Ngspice
 > (−0,9 / 0 / +0,9 V → 255 / 511 / 768, valid alto em 23,4 us) e o capturador
 > digital isolado no host/WSL e Docker (PASS, exit=0, 9 us).

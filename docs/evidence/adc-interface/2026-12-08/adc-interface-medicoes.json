@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-08",
+  "origin": "RAW da simulação executada por Luiz no Ngspice 44.2; figuras reexportadas dos dados, sem nova simulação",
+  "raw_path": "build/adc/2026-12-08/sar-interface-dois-pedidos.raw",
+  "raw_sha256": "2986fe1ce2528cc1447475d51626affc20038746a13adc1b3ad452d272576af7",
+  "measurements_seconds": {
+    "clock_period": 1e-06,
+    "reset_release": 1.0000500000000002e-05,
+    "en1": 1.42505e-05,
+    "en2": 3.92505e-05,
+    "sample1": 1.5007500000000002e-05,
+    "sample2": 4.0007500000000006e-05,
+    "valid1_rise": 2.6007500000000005e-05,
+    "valid1_fall": 2.7006500000000003e-05,
+    "valid2_rise": 5.10075e-05,
+    "valid2_fall": 5.20065e-05,
+    "wait1": 7.570000000000014e-07,
+    "wait2": 7.570000000000065e-07,
+    "latency1": 1.1757000000000004e-05,
+    "latency2": 1.1757000000000003e-05,
+    "sample_to_valid1": 1.1000000000000003e-05,
+    "sample_to_valid2": 1.0999999999999996e-05,
+    "valid_width1": 9.989999999999984e-07,
+    "valid_width2": 9.98999999999995e-07,
+    "window1_start": 2.6012500000000005e-05,
+    "window1_end": 2.7001500000000002e-05,
+    "window2_start": 5.10125e-05,
+    "window2_end": 5.20015e-05
+  },
+  "threshold_volts": 0.6,
+  "postprocessing": "Cálculo decimal corrigido usando gt no Ngspice e conferido no RAW existente; medições originais de controle preservadas.",
+  "codes_in_valid_windows": [
+    {
+      "conversion": 1,
+      "min": 255,
+      "max": 255,
+      "samples": 214
+    },
+    {
+      "conversion": 2,
+      "min": 255,
+      "max": 255,
+      "samples": 214
+    }
+  ]
+}

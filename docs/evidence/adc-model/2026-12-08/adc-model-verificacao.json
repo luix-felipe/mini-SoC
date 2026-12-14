@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08",
+  "scope": "Modelo funcional de codigos variaveis + wrapper + capturador, mesmo clock; sem CPU ou macro fisica",
+  "command": "make -B test-adc-model VVP_ARGS=+vcd",
+  "host_returncode": 0,
+  "docker_returncode": 0,
+  "docker_image": "chipus/unic-cass-tools:1.1.0-riscv",
+  "completed_conversions": 13,
+  "aborted_by_reset": 1,
+  "latency_cycles": 11,
+  "valid_width_cycles": 1,
+  "capture_edge": "borda seguinte ao inicio de valid",
+  "expected_failures_detected": [
+    "bad_expected",
+    "request_busy",
+    "calibration",
+    "unknown_code"
+  ],
+  "vcd": "build/tb_sar_adc_model.vcd",
+  "vcd_sha256": "8335223eca9811b55f029d22f58cbf1e3e8819bdeda436ee0271708ec3fda158",
+  "source_sha256": {
+    "sim/models/sar_adc_model.sv": "b19b17efd989fd7cefb6613ecc00e321db583a6dcde88ec1c82e3be81cb84350",
+    "rtl/analog/sar_adc_wrapper.sv": "2ba4b0063b5844d60a7e84c0ee40c5e056239bc30d4e61873c8c1fc45e1c21dd",
+    "rtl/peripherals/adc_ctrl/adc_result_capture.sv": "5998e7ef8fd981380a61a4b8fa8003ac73e0837819acf5e4fea43cf8a7f2d249",
+    "sim/tb/tb_sar_adc_model.sv": "cfb3f7bb7220c89199ad3ed77ac46921474a09f20da0d3c53cfc6bec9f4ee49f",
+    "sim/filelists/adc.f": "83b74baaac0b66f287bd06df5af0571552b2ec91676c8417824e6b9b1103fa42"
+  }
+}

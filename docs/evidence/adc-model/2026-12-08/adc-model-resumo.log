@@ -1,0 +1,11 @@
+[PASS] Ferramentas de simulação disponíveis
+[PASS] reset inicial e repouso
+[PASS] oito codigos variaveis e entrada alterada durante conversao
+[PASS] limites de 10 bits e codigo do ensaio SPICE
+[PASS] captura tem prioridade sobre clear_done
+[PASS] reset durante conversao e ausencia de resposta residual
+[PASS] SAR_ADC_MODEL: conversoes=13 latencia=11 valid=1_ciclo captura=PASS reset=PASS
+[PASS] falha intencional detectada: bad_expected
+[PASS] falha intencional detectada: request_busy
+[PASS] falha intencional detectada: calibration
+[PASS] falha intencional detectada: unknown_code

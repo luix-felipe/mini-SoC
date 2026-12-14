@@ -1,6 +1,46 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Contexto portátil para agentes de código. Última atualização: **2026-11-30**.
+> Contexto portátil para agentes de código. Última atualização: **2026-12-12**.
+
+## Atualização prioritária — passos 4 e 5 do ADC
+
+O SystemRDL de SOC/EOC/DOUT foi compilado e gerou SystemVerilog com
+`make gen-adc-regbank`. `make test-adc-regbank` passou no WSL com Verilator.
+Veja `docs/adc-regbank.md` para comandos, portas, evidência e contrato local.
+O banco usa CPUIF passthrough, offsets locais 0/4/8 e reset síncrono ativo em
+zero. Os arquivos gerados ficam em `build/adc-regbank/` e são regeneráveis.
+O Icarus do host rejeitou as structs não empacotadas do RTL gerado.
+
+Próxima etapa autorizável: conectar o banco ao topo digital, definir o
+endereço-base global e adaptar o barramento nativo, integrando o controle
+de `en` e a captura de `valid/result`. Clock/CDC, IRQ, firmware e perda de
+amostras não foram exercitados nessa entrega. Dedicar simulações e mudanças
+de Git às atividades explicitamente autorizadas por Luiz.
+
+## Atualizacao prioritaria — primeira entrega do modelo ADC
+
+Luiz retomou o desenvolvimento e autorizou implementar/executar a primeira
+entrega: modelo funcional de codigos variaveis, wrapper em `rtl/analog/` e TB
+com o capturador existente. Ver `docs/adc-tests.md`, secoes 7 e 8.
+`make test-adc-model VVP_ARGS=+vcd` passou no WSL e no Docker (reconstrucao -B),
+retorno zero, 13 conversoes concluidas e uma abortada por reset, termino em
+214 us. O checker rejeitou esperado errado; pedidos durante conversao,
+calibracao e amostra X foram rejeitados pelos motivos esperados. `make test`
+passou no host com tohost=1/386 ciclos.
+
+`sar_adc_wrapper` instancia `sar_adc_model` com `ADC_BEHAVIORAL_MODEL`, definido
+em `sim/filelists/adc.f`. A porta `sim_sample_code` pertence somente a simulacao.
+O ramo fisico referencia `sar_10b`; seus 21 nomes coincidem com o LEF, mas precisa
+da definicao externa da macro e das vistas AMS. Esse ramo nao foi validado.
+O wrapper ainda nao esta no topo CPU nem em `rtl/files.f`.
+
+O modelo usa clock comum, 11 ciclos apos aceitar en e valid de um ciclo, com
+hipoteses explicitas para reset/aceitacao/calibracao. Interrupcao, regbank,
+media movel, modelo com tensoes, CDC e macros sao proximas entregas.
+Evidencias identificadas ficam em `docs/evidence/adc-model/2026-12-08/`.
+Continuar acompanhado conforme as autorizacoes de Luiz. Esta entrega nao
+autoriza commit/push ou integracao automatica das proximas etapas.
+As notas anteriores preservam o historico e cedem a esta atualizacao.
 
 ## Atualização prioritária — repasse ao novo orientador
 

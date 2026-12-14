@@ -66,7 +66,7 @@ registradas. O ADC deve ser obtido e adaptado separadamente conforme
 [adc-tests.md](adc-tests.md). Não copiar os clones inteiros, PDKs, runs, bancos de
 dados ou waveforms para o Git de mini-SoC. Preservar as licenças upstream.
 
-SystemRDL/PeakRDL-regblock continua apenas em avaliação:
-[PeakRDL-regblock](https://github.com/SystemRDL/PeakRDL-regblock) e
-[documentação](https://peakrdl-regblock.readthedocs.io/). O rascunho RDL local
-não foi compilado nem usado para gerar RTL.
+O banco isolado do SAR ADC foi gerado com PeakRDL-regblock e verificado no
+Verilator. Versões fixadas, comandos e resultados estão no
+[guia do regbank](adc-regbank.md). [Repositório do PeakRDL-regblock](https://github.com/SystemRDL/PeakRDL-regblock),
+[documentação](https://peakrdl-regblock.readthedocs.io/).

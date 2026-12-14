@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+<rect width="1600" height="760" fill="#080b16"/>
+<text x="80" y="40" fill="white" font-size="25" font-family="sans-serif">SAR ADC · código de 10 bits ao longo das duas conversões</text>
+<path d="M 100.0 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="100.0" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">0</text>
+<path d="M 219.16666666666669 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="219.16666666666669" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">5</text>
+<path d="M 338.33333333333337 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="338.33333333333337" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">10</text>
+<path d="M 457.5 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="457.5" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">15</text>
+<path d="M 576.6666666666667 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="576.6666666666667" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">20</text>
+<path d="M 695.8333333333334 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="695.8333333333334" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">25</text>
+<path d="M 815.0 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="815.0" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">30</text>
+<path d="M 934.1666666666666 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="934.1666666666666" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">35</text>
+<path d="M 1053.3333333333335 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="1053.3333333333335" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">40</text>
+<path d="M 1172.5 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="1172.5" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">45</text>
+<path d="M 1291.6666666666667 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="1291.6666666666667" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">50</text>
+<path d="M 1410.8333333333333 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="1410.8333333333333" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">55</text>
+<path d="M 1530.0 130 V 660" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="1530.0" y="694" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">60</text>
+<path d="M 100 660.0 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="666.0" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">0</text>
+<path d="M 100 554.0 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="560.0" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">204.8</text>
+<path d="M 100 448.0 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="454.0" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">409.6</text>
+<path d="M 100 341.99999999999994 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="347.99999999999994" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">614.4</text>
+<path d="M 100 236.0 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="242.0" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">819.2</text>
+<path d="M 100 130.0 H 1530" stroke="#3c4355" stroke-dasharray="3 5"/>
+<text x="84" y="136.0" fill="white" text-anchor="end" font-family="sans-serif" font-size="18">1024</text>
+<polyline points="100.0024,660.0000 552.9362,660.0000 552.9440,593.7500 576.7739,593.7500 576.7858,560.6250 600.6061,560.6250 600.6172,544.0625 624.4400,544.0625 624.4517,535.7812 648.2738,535.7812 648.2858,531.6406 672.1026,531.6406 672.1101,529.5703 695.9351,529.5703 695.9420,528.5352 719.7725,528.5352 719.7833,528.0176 1053.4348,528.0176 1053.4470,660.0000 1148.7683,660.0000 1148.7749,593.7500 1172.6012,593.7500 1172.6074,560.6250 1196.4365,560.6250 1196.4447,544.0625 1220.2681,544.0625 1220.2746,535.7812 1244.1070,535.7812 1244.1190,531.6406 1267.9360,531.6406 1267.9435,529.5703 1291.7735,529.5703 1291.7853,528.5352 1315.6018,528.5352 1315.6085,528.0176 1530.0000,528.0176" fill="none" stroke="#5ed6e6" stroke-width="2"/>
+<path d="M 105 83 h 48" stroke="#5ed6e6" stroke-width="3"/>
+<text x="165" y="90" fill="white" font-family="sans-serif" font-size="19">Código decimal</text>
+<text x="100" y="115" fill="white" font-family="sans-serif" font-size="18">Código</text>
+<text x="800" y="738" text-anchor="middle" fill="white" font-family="sans-serif" font-size="20">Tempo (µs) · dados da simulação Ngspice enviada por Luiz</text>
+</svg>

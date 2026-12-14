@@ -206,6 +206,20 @@ plot v(en) v(clk) v(valid)
 
 ## 6. Pendências para integração
 
+### Importação e entradas do fluxo
+
+- [ ] Rastrear o PicoRV32 do clone externo até a instância `u_cpu`. Identificar
+  o caminho de `picorv32.v`, o comando que o fornece ao Icarus e a conexão das
+  portas no topo. Explicar como outra máquina reproduz essa dependência.
+- [ ] Listar as entradas de simulação RTL, síntese lógica e implementação física
+  para o ADC. Identificar onde entram o modelo comportamental, a declaração da
+  macro, as vistas físicas e o define de seleção, caso seja usado. Conferir a
+  compatibilidade das portas entre as versões.
+
+Roteiro com os arquivos reais do projeto em [Síntese lógica e implementação física](../flow/README.md).
+
+### Contrato e conexão
+
 - ADC e capturador ainda separados do `picorv32_system` e do firmware.
 - Sem síntese local da lógica SAR/capturador ou qualificação física do ADC.
 - Rever clock/reset, retenção de valid, aceitação de en e correspondência com Carlos.
@@ -217,3 +231,170 @@ plot v(en) v(clk) v(valid)
 
 O próximo passo é alinhar essas decisões com o novo orientador antes de alterar
 o topo. As referências usadas e seus papéis estão em [references.md](references.md).
+
+## 7. Dois pedidos após o reset — 2026-12-08
+
+Luiz executou o testbench com pulsos de `en` em 14,25 e 39,25 us, duração
+de 1 us e análise até 60 us. O reset foi liberado perto de 10 us. Os dados
+da rodada foram copiados do contêiner, com o netlist correspondente, para
+`build/adc/2026-12-08/`. As figuras abaixo foram reexportadas desse RAW.
+A captura de tela enviada no chat foi usada como referência visual.
+
+| Medida | Conversão 1 | Conversão 2 |
+| --- | ---: | ---: |
+| Subida de en em 0,5 V | 14,2505 us | 39,2505 us |
+| Subida de sample em 0,6 V | 15,0075 us | 40,0075 us |
+| Subida de valid em 0,6 V | 26,0075 us | 51,0075 us |
+| Descida de valid em 0,6 V | 27,0065 us | 52,0065 us |
+| en até valid | 11,757 us | 11,757 us |
+| sample até valid | 11 us | 11 us |
+| Duração de valid | 0,999 us | 0,999 us |
+| Código mínimo/máximo no interior de valid | 255 / 255 | 255 / 255 |
+
+Os tempos usam os limiares de observação indicados na tabela. `sample` marca
+a amostragem interna. A entrada diferencial permaneceu em −0,9 V. A janela
+verificada vai de 5 ns após a subida de valid a 5 ns antes da descida,
+aproximadamente 0,989 us em cada conversão. Essa verificação observa os pontos
+salvos do código digitalizado em 0,6 V. Os bits individuais permanecem no RAW
+para examinar limites de estabilidade e transições. O contrato elétrico da macro,
+setup/hold, CDC e comportamento sob outros pedidos continuam pendentes.
+
+- [Controle, dois pedidos, sample e valid — PNG](evidence/adc-interface/2026-12-08/adc-interface-01-dois-pedidos-controle.png).
+- [Controle — SVG](evidence/adc-interface/2026-12-08/adc-interface-01-dois-pedidos-controle.svg).
+- [Código paralelo ao longo das conversões — PNG](evidence/adc-interface/2026-12-08/adc-interface-02-codigo-paralelo.png).
+- [Código paralelo — SVG](evidence/adc-interface/2026-12-08/adc-interface-02-codigo-paralelo.svg).
+- [Medições e hash dos dados de origem](evidence/adc-interface/2026-12-08/adc-interface-medicoes.json).
+
+A expressão inicial de `adc_code` usava `>`, interpretado como redirecionamento
+pelo console Ngspice. A expressão no testbench foi corrigida para `gt` e conferida
+carregando o RAW existente, sem nova análise transitória. O pós-processamento
+registrou código 255 nas duas conversões, com mínimo e máximo iguais nas janelas.
+O log dessa conferência está em `build/adc/2026-12-08/pos-processamento-codigo.log`.
+
+## 8. Primeira entrega do modelo funcional — 2026-12-08
+
+Luiz autorizou implementar e executar modelo, wrapper e testbench com codigos
+variaveis de dez bits. O modelo foi conectado ao capturador existente dentro
+do TB. Classificacao: `SMOKE-PASS` funcional dirigido no WSL e no Docker.
+
+### Roteiro de leitura do modelo à simulação
+
+1. Em `sar_adc_model.sv`, comece em `module sar_adc_model` e siga o `case (state)`
+   para ver quando o modelo aceita `en`, guarda os dez bits e apresenta `result`
+   com `valid`. [Modelo funcional](../sim/models/sar_adc_model.sv)
+2. Em `adc.f`, leia `+define+ADC_BEHAVIORAL_MODEL` como “defina esse nome para
+   a compilação”. A linha `sim/models/sar_adc_model.sv` fornece ao Icarus o
+   arquivo que contém `module sar_adc_model`. As demais linhas fornecem o
+   wrapper, o capturador e o testbench. [Lista de fontes](../sim/filelists/adc.f)
+3. Em `sar_adc_wrapper.sv`, leia o `ifdef ADC_BEHAVIORAL_MODEL` como “inclua
+   este ramo se o nome estiver definido”. O ramo selecionado contém
+   `sar_adc_model u_adc`. O Icarus liga essa instância à definição pelo nome
+   do módulo, `sar_adc_model`. A conexão `.sample_code(sim_sample_code)` liga a
+   entrada do modelo ao sinal do wrapper. [Wrapper](../rtl/analog/sar_adc_wrapper.sv)
+4. Em `tb_sar_adc_model.sv`, encontre as instâncias `dut` e `u_capture`. Siga
+   o código de 500 de `stimulus` até `sim_sample_code`, depois acompanhe `result`
+   e `valid` do wrapper até o capturador. [Testbench](../sim/tb/tb_sar_adc_model.sv)
+
+Na execução, `make sim-adc-model` chama o Icarus com `-f sim/filelists/adc.f`.
+O `-f` carrega a lista e sua definição de compilação. Depois da compilação,
+`sim/run.sh` chama o `vvp` para executar o `.vvp` gerado. Para ver a receita
+completa no terminal, use `make -nB sim-adc-model` na raiz de `mini-SoC`.
+[Receita no Makefile](../sim/Makefile) · [Script de execução](../sim/run.sh)
+
+Dentro do wrapper, `u_adc` e o modelo quando o define esta ativo. A porta
+`sim_sample_code` existe somente nesse modo e recebe o estimulo do TB.
+Os pinos analogicos e de alimentacao permanecem na fronteira do wrapper;
+o modelo recebe codigos e nao calcula tensoes ou consumo. Os niveis logicos
+usados pelo TB nas alimentacoes apenas completam a conexao estrutural.
+
+O outro ramo instancia `sar_10b`, com 21 nomes de pinos conferidos contra
+`sky130_cw_ip/lef/sar_10b.lef`. Esse ramo precisa da declaracao/netlist externa
+e das vistas entregues por AMS. A macro fisica ainda nao foi elaborada ou
+integrada. O wrapper ainda nao foi conectado a `picorv32_system` nem incluido
+em `rtl/files.f`; o teste tem sua propria lista de fontes.
+
+### Contrato da versao inicial
+
+- Clock unico de 1 MHz no TB, compartilhado com o capturador.
+- Reset do modelo assincrono, ativo baixo, referenciado no controlador upstream;
+  o capturador mantem seu reset sincrono. O TB mantem reset por varias bordas.
+- Um ciclo de inicializacao depois de liberar reset.
+- Pedido `en` de um ciclo, aceito em uma subida quando o modelo esta livre.
+- A amostra auxiliar e guardada nessa borda. Mudancas posteriores do estimulo
+  nao alteram a conversao em andamento.
+- Onze ciclos da aceitacao ate a subida de `valid`, com resultado de dez bits.
+- `valid` permanece alto por um ciclo. O capturador recebe esse dado na subida
+  seguinte, quando observa o `valid` apresentado no ciclo anterior.
+- O modelo conserva `result` ate outra conclusao ou reset. Essa escolha para
+  periodos fora de `valid` e uma simplificacao funcional documentada.
+- O modelo acusa com `$fatal` calibracao ativa, pedido fora do estado livre,
+  controle X/Z ou amostra X/Z no instante da aceitacao. Essas rejeicoes delimitam
+  os usos suportados pelo modelo; o comportamento da macro nesses casos depende
+  de novos ensaios e contrato AMS.
+
+O `sarlogic.v` upstream foi usado como referencia de funcionamento. Instanciar
+seu controlador exigiria fornecer `comp` e resolver a diferenca de retencao e
+temporizacao de `valid`. A primeira versao local reproduz o protocolo observado,
+com onze ciclos, em vez de fixar 11,757 us desde um pedido em fase arbitraria.
+O modelo nao representa INL/DNL, ruido, calibracao, PVT ou atrasos analogicos.
+
+### Comandos e resultados
+
+No Bash, a partir da raiz de `mini-SoC`, o comando direto de compilacao e:
+
+```bash
+iverilog -g2012 -s tb_sar_adc_model \
+  -o build/tb_sar_adc_model.vvp -f sim/filelists/adc.f
+```
+
+`-g2012` seleciona SystemVerilog, `-s` escolhe o topo, `-o` define o executavel
+e `-f` carrega a lista de fontes e seu define. O diretorio `build/` deve existir.
+Para executar o teste e gerar o VCD opcional:
+
+```bash
+vvp -N build/tb_sar_adc_model.vvp +vcd
+```
+
+O Makefile disponibiliza as mesmas etapas com verificacao das ferramentas e log:
+
+```bash
+make sim-adc-model VVP_ARGS=+vcd
+```
+
+Na troca entre Docker e WSL, `make` compara os caminhos e as versões de
+`iverilog` e `vvp` com o registro em `build/.icarus-toolchain`. A troca faz
+recompilar o `.vvp` solicitado, que contém os caminhos das bibliotecas do
+ambiente de compilação. Ao usar os comandos diretos, compile com `iverilog`
+no mesmo ambiente em que vai executar `vvp`.
+
+Para executar tambem as quatro falhas intencionais com verificacao do motivo:
+
+```bash
+make test-adc-model
+```
+
+O teste positivo passou com treze conversoes concluidas, uma abortada por reset
+e termino em 214 us. A sequencia inicial foi
+`500, 508, 496, 512, 504, 500, 508, 496`, seguida de `0, 1023, 255, 768`
+e, depois do reset de uma conversao de `321`, uma conversao de `511`.
+O monitor confere `valid` em todas as bordas e compara as saidas do capturador.
+Foram testados captura inicial, mudanca de estimulo durante a conversao,
+limpeza de `done`, prioridade da captura, reset em andamento e recuperacao.
+
+`make test-adc-model VVP_ARGS=+vcd` passou no host e
+`make -B test-adc-model VVP_ARGS=+vcd` passou no Docker, ambos com retorno zero.
+Os casos `bad_expected`, `request_busy`, `calibration` e `unknown_code`
+falharam com os motivos previstos; o alvo de regressao verificou cada um.
+`make test` tambem passou no host, com quatro leituras da memoria e firmware
+terminando com `tohost=1` em 386 ciclos.
+
+- [Waveform do wrapper e capturador com codigos variaveis — PNG](evidence/adc-model/2026-12-08/adc-model-01-wrapper-captura-codigos-variaveis.png).
+- [Waveform — SVG](evidence/adc-model/2026-12-08/adc-model-01-wrapper-captura-codigos-variaveis.svg).
+- [Resumo dos testes](evidence/adc-model/2026-12-08/adc-model-resumo.log).
+- [Metadados e hashes](evidence/adc-model/2026-12-08/adc-model-verificacao.json).
+
+Logs completos ficam em `build/logs/adc-model*.log` e o VCD em
+`build/tb_sar_adc_model.vcd`. Na entrega de 2026-12-12, o
+[banco de registradores](adc-regbank.md) foi gerado e testado isoladamente.
+A conexão ao topo, a interrupção, o firmware de média móvel, a medição de
+perda de amostras, o CDC e a integração física seguem como entregas posteriores.

@@ -8,9 +8,25 @@ PicoRV32 é a CPU adotada; a prioridade seguinte é integrar o ADC por firmware.
 Este repositório organiza compilação, simulação e preparação da síntese lógica,
 seguindo os documentos recebidos em 2026-10-15.
 
-## Estado atual — 2026-11-30
+## Banco de registradores do ADC — 2026-12-12
 
-A integração está pausada para apresentar o trabalho ao novo orientador e alinhar
+O mapa SystemRDL de SOC, EOC e DOUT foi compilado. `make gen-adc-regbank`
+gera o SystemVerilog e `make test-adc-regbank` verifica o bloco isolado no
+Verilator. Veja [mapa, comandos e evidência](docs/adc-regbank.md).
+O próximo passo é conectar banco, ADC e PicoRV32 no topo digital.
+
+## Modelo ADC — primeira entrega de 2026-12-08
+
+Modelo de codigos variaveis de dez bits, wrapper em `rtl/analog/` e testbench
+com o capturador passaram no WSL e no Docker. `make test-adc-model` verifica
+treze conversoes, reset e quatro falhas intencionais. Para gerar waveform,
+use `make sim-adc-model VVP_ARGS=+vcd`. Contrato, comandos, fontes e evidencias
+estao em [testes do ADC, secao 8](docs/adc-tests.md#8-primeira-entrega-do-modelo-funcional--2026-12-08).
+O topo CPU e a macro fisica ainda aguardam integracao.
+
+## Estado registrado em 2026-11-30
+
+Naquele checkpoint, a integração foi pausada para apresentar o trabalho ao novo orientador e alinhar
 os próximos passos. Os resultados atuais são de blocos e caminhos dirigidos;
 o ADC ainda não está conectado ao processador.
 
@@ -47,9 +63,9 @@ substituídos durante o estudo. Ele também depende do HEX existente de 80 palav
 O resultado não qualifica uma SRAM física, uma CPU ou o SoC completo.
 
 A interface externa do SAR já foi identificada e exercitada separadamente.
-A [tabela do regbank](docs/adc-regbank.md) e seu RDL permanecem propostas;
-PeakRDL-regblock não foi instalado nem executado. O significado de
-“configuração do RISC-V” e o contrato final com AMS continuam pendentes.
+Naquele checkpoint, a tabela e o RDL ainda eram rascunhos. O mapa local
+implementado posteriormente e o estado da integração estão no
+[guia do regbank](docs/adc-regbank.md).
 
 ## Entrega para alinhamento — wrapper nativo
 
@@ -87,13 +103,13 @@ mini-SoC/
 │   ├── core/                integração; core oficial permanece em ip-candidates
 │   ├── bus/                 reservado à interconexão definida pelo projeto
 │   ├── peripherals/adc_ctrl/ capturador testado e RDL proposto; sem controle CPU/ADC
-│   └── analog/              reservado à interface do macro AMS
+│   └── analog/              wrapper SAR; modelo selecionado na bancada ADC
 ├── sim/
 │   ├── Makefile             compilação Icarus e seleção dos testes
 │   ├── run.sh               execução vvp, log e propagação de falhas
 │   ├── filelists/           entradas .f de cada testbench
 │   ├── tb/                  testes de memória, CPU + firmware e capturador ADC
-│   └── models/              reservado aos modelos ADC/SRAM
+│   └── models/              modelo funcional SAR e referencias dos modelos
 ├── flow/
 │   ├── synth/               preparação da síntese lógica com macros
 │   └── pnr/                 preparação da implementação física

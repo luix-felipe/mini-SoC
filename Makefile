@@ -27,6 +27,10 @@ help:
 	@echo "make sim-wrapper teste isolado do wrapper nativo comportamental"
 	@echo "make sim-system-wrapper  mesmo firmware executado pelo wrapper"
 	@echo "make test-wrapper  baseline + wrapper isolado e integrado; ver docs/memory-wrapper.md"
+	@echo "make sim-adc-model  modelo ADC + wrapper + capturador; VVP_ARGS=+vcd gera waveform"
+	@echo "make test-adc-model  teste do modelo ADC e quatro falhas intencionais"
+	@echo "make gen-adc-regbank  gera o banco de registradores a partir do SystemRDL"
+	@echo "make test-adc-regbank  verifica o banco de registradores isolado no Verilator"
 	@echo "make test        regressão funcional dos dois testes"
 	@echo "make clean       remove somente build/"
 	@echo ""
@@ -37,6 +41,7 @@ help:
 
 # Os includes organizam receitas; não criam camadas de execução ocultas.
 include sw/Makefile
+include flow/adc-regbank.mk
 include sim/Makefile
 
 $(BUILD_DIR):

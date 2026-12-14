@@ -1,0 +1,3 @@
+`verilator_config
+// PeakRDL atribui membros distintos de field_combo em processos separados.
+lint_off -rule MULTIDRIVEN -file "*/adc_regbank.sv" -match "*'field_combo'*"

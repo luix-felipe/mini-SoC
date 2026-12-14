@@ -1,23 +1,21 @@
-// CHIPUS: mapa local proposto para o regbank do SAR ADC.
+// CHIPUS: fonte do mapa local do regbank do SAR ADC.
 // Referencia funcional: esboco de Tinoco e docs/adc-regbank.md.
 // ADC de referencia: efabless/sky130_cw_ip/verilog/sarlogic/sarlogic.v.
 // Propriedades: https://peakrdl-regblock.readthedocs.io/en/latest/props/field.html
 //
-// Este arquivo e uma descricao SystemRDL, nao RTL gerado ou integracao pronta.
-// Os enderecos sao offsets locais; BASE_ADC e a interface de bus estao pendentes.
-// Clock/reset, CDC, aceitacao de pedidos e deteccao de conclusao ficam no controle
-// de integracao, a ser definido. Nao ligar os campos diretamente ao ADC sem isso.
+// make gen-adc-regbank transforma esta descricao em SystemVerilog.
+// Os offsets sao locais. A integracao define BASE_ADC e adapta o barramento.
+// O controle de integracao aceita pedidos e entrega a conclusao ao regbank.
 
 addrmap adc_regbank {
     name = "Regbank do SAR ADC";
-    desc = "Mapa local proposto: SOC, EOC e DOUT. Nao define endereco-base do SoC.";
+    desc = "Mapa local de comando SOC, estado EOC e resultado DOUT.";
 
     // Cada registrador e uma palavra de 32 bits (4 bytes).
     default regwidth = 32;
 
-    // Bits nao declarados sao reservados, com leitura zero onde permitida.
+    // Bits reservados leem zero. rsvdset e rsvdsetX sao mutuamente exclusivos.
     rsvdset = false;
-    rsvdsetX = false;
 
     reg {
         name = "SOC - Start Of Conversion";
@@ -25,7 +23,7 @@ addrmap adc_regbank {
 
         field {
             name = "START";
-            desc = "Escrever 1 gera solicitacao no clock do regbank; o controle externo decide sua aceitacao.";
+            desc = "Escrever 1 com o bit 0 habilitado solicita conversao ao controle no clock do regbank.";
             sw = w;                  // CPU escreve o comando.
             hw = r;                  // Controle observa o valor gerado.
             reset = 1'b0;
@@ -53,7 +51,7 @@ addrmap adc_regbank {
 
         field {
             name = "RESULT";
-            desc = "Codigo bruto de 10 bits; controle habilita captura apenas na conclusao, coerente com DONE.";
+            desc = "Codigo bruto de dez bits, atualizado junto com DONE na conclusao e preservado na aceitacao.";
             sw = r;                  // CPU le a amostra armazenada.
             hw = w;                  // Controle apresenta a amostra concluida.
             reset = 10'h000;
