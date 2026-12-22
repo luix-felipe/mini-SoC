@@ -6,10 +6,14 @@ module tb_adc_filter;
     logic clk = 0;
     logic resetn = 0;
 
+    // Códigos digitais de um sensor simulado. Converter para °C exigiria
+    // conhecer a curva que relaciona temperatura e tensão de entrada.
     localparam logic [9:0] samples [0:7] = '{
         500, 508, 496, 512, 504, 500, 508, 496
     };
 
+    // Referência independente da soma circular implementada em C.
+    // A primeira janela contém 500, 508, 496 e 512, cuja média é 504.
     localparam logic [31:0] expected [0:4] = '{
         504, 505, 503, 506, 502
     };
@@ -23,8 +27,11 @@ module tb_adc_filter;
     supply1 vdd;
     supply0 vss;
 
+    // Duas meias fases de 500 ns formam o período comum de 1 µs (1 MHz).
     always #500 clk = ~clk;
 
+    // system-adc.f seleciona o modelo digital. O estímulo chega por
+    // sim_sample_code, por isso os pinos analógicos ficam ligados a vss.
     picorv32_system dut (
         .clk             (clk),
         .resetn          (resetn),
@@ -41,6 +48,8 @@ module tb_adc_filter;
     );
 
     initial begin
+        // A simulação integrada usa a RAM direta. O Makefile define
+        // FW_WORD_COUNT pelo tamanho da imagem específica do filtro.
         $readmemh(
             "build/adc-filter/firmware.hex",
             dut.u_memory.memory,
@@ -71,7 +80,9 @@ module tb_adc_filter;
             if (trap || dut.adc_access_error)
                 $fatal(1, "[FAIL] Erro no SoC");
 
-            // Fornece uma nova amostra a cada conversão.
+            // Só aceitamos o pedido seguinte após o processamento anterior.
+            // O modelo captura o estímulo atual nesta borda. A atribuição
+            // com <= prepara o próximo código depois da captura.
             if (dut.u_adc.sar_en) begin
                 if (requested >= 8 || requested != processed)
                     $fatal(1, "[FAIL] Pedido inesperado");
@@ -84,7 +95,8 @@ module tb_adc_filter;
                     stimulus <= samples[requested];
             end
 
-            // Registra a conclusão da conversão.
+            // A IRQ coincide com a captura em DOUT. A partir daqui medimos
+            // o tempo até a escrita em sample_count, sem o tempo de conversão.
             if (dut.adc_irq) begin
                 if (completed >= requested)
                     $fatal(1, "[FAIL] IRQ inesperada");
@@ -118,6 +130,7 @@ module tb_adc_filter;
                 );
             end
 
+            // A queda de EOI[4] indica que a CPU encerrou o atendimento.
             if (!dut.cpu_eoi[4] && previous_eoi)
                 returned++;
 
@@ -134,6 +147,8 @@ module tb_adc_filter;
                     processed != 8)
                     $fatal(1, "[FAIL] Perda de amostras");
 
+                // sim/Makefile obtém os endereços em bytes com nm no ELF.
+                // O deslocamento >> 2 converte cada base em índice de palavra.
                 for (int i = 0; i < 8; i++) begin
                     if (dut.u_memory.memory[(`RAW_ADDR >> 2) + i]
                         !== {22'b0, samples[i]})

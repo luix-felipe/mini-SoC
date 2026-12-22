@@ -1,4 +1,6 @@
 // Startup CHIPUS. Referência: PicoRV32 firmware/start.S e custom_ops.S.
+// O compilador encontra estas macros no diretório firmware do PicoRV32.
+// Elas codificam as instruções de IRQ específicas do núcleo.
 #include "custom_ops.S"
 
 .section .text.start
@@ -9,15 +11,18 @@
 .globl wait_for_irq
 
 _start:
+    # No reset, salta sobre a rotina de interrupção para inicializar a RAM.
     j boot
 
+    # A seção começa em zero. O vetor deve coincidir com PROGADDR_IRQ no RTL.
 .org 0x10
 
 irq_vec:
-    # Reserva 64 bytes na pilha.
+    # A interrupção pode chegar no meio de outra função. Salvamos os 16
+    # registradores que uma chamada C pode alterar (16 palavras de 4 bytes).
     addi sp, sp, -64
 
-    # Preserva os registradores utilizados pela rotina C.
+    # ra guarda o retorno da chamada e t0 a t6 são temporários.
     sw ra,  0(sp)
     sw t0,  4(sp)
     sw t1,  8(sp)
@@ -27,6 +32,7 @@ irq_vec:
     sw t5, 24(sp)
     sw t6, 28(sp)
 
+    # a0 a a7 transportam argumentos e resultados.
     sw a0, 32(sp)
     sw a1, 36(sp)
     sw a2, 40(sp)
@@ -36,7 +42,8 @@ irq_vec:
     sw a6, 56(sp)
     sw a7, 60(sp)
 
-    # Passa a identificação da IRQ como argumento da função C.
+    # O núcleo guarda em q1 a máscara das IRQs em atendimento.
+    # O primeiro argumento de adc_irq_handler chega em a0.
     picorv32_getq_insn(a0, q1)
     call adc_irq_handler
 
@@ -59,7 +66,7 @@ irq_vec:
     lw a6, 56(sp)
     lw a7, 60(sp)
 
-    # Libera o espaço da pilha e retorna da interrupção.
+    # retirq retoma o programa pelo endereço salvo em q0 pelo PicoRV32.
     addi sp, sp, 64
     picorv32_retirq_insn()
 
@@ -67,7 +74,8 @@ boot:
     # Inicializa a pilha.
     la sp, __stack_top
 
-    # Inicializa as variáveis da seção BSS.
+    # link.ld marca .bss como NOLOAD. O HEX não traz os zeros iniciais
+    # da janela, da soma e dos contadores. O laço grava uma palavra por vez.
     la t0, __bss_start
     la t1, __bss_end
 
@@ -78,7 +86,7 @@ clear_bss:
     j clear_bss
 
 enable_irq:
-    # Habilita a IRQ 4.
+    # Na máscara do PicoRV32, zero libera a fonte. Só o bit 4 está zerado.
     li t0, 0xFFFFFFEF
     picorv32_maskirq_insn(zero, t0)
 
@@ -88,6 +96,6 @@ enable_irq:
     j .
 
 wait_for_irq:
-    # Aguarda uma interrupção pendente.
+    # waitirq espera uma IRQ pendente sem fazer leituras repetidas de EOC.
     picorv32_waitirq_insn(zero)
     ret

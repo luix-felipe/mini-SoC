@@ -4,7 +4,8 @@ module adc_peripheral (
     input  wire        clk,
     input  wire        resetn,
 
-    // Interface do barramento
+    // valid indica um acesso da CPU. ready conclui esse acesso,
+    // mesmo que a conversão solicitada ainda demore vários ciclos.
     input  wire        valid,
     input  wire [3:0]  addr,
     input  wire [31:0] wdata,
@@ -34,7 +35,8 @@ module adc_peripheral (
     logic stall_rd, stall_wr;
     logic rd_ack, wr_ack, rd_err, wr_err;
 
-    // Interface de hardware gerada pelo PeakRDL
+    // Direções vistas pelo banco gerado pelo PeakRDL. O controlador
+    // lê START em hwif_out e fornece DONE e RESULT em hwif_in.
     adc_regbank_pkg::adc_regbank__in_t  hwif_in;
     adc_regbank_pkg::adc_regbank__out_t hwif_out;
 
@@ -44,9 +46,11 @@ module adc_peripheral (
     logic done_next, done_we, result_we;
     logic [9:0] result_next;
 
-    // O pulso de captura também solicita uma interrupção ao PicoRV32.
+    // A IRQ dura o pulso de escrita. DONE permanece no banco até que
+    // um novo pedido seja aceito ou o reset seja aplicado.
     assign irq = result_we;
 
+    // Traduz o pedido valid/ready da CPU para a interface CPUIF do banco.
     adc_bus_adapter u_bus (
         .clk              (clk),
         .resetn           (resetn),
@@ -71,6 +75,8 @@ module adc_peripheral (
         .cpuif_rd_data    (rd_data)
     );
 
+    // make gen-adc-regbank gera este módulo e seu pacote de tipos a
+    // partir de adc_regbank.rdl. Os offsets locais são 0, 4 e 8 bytes.
     adc_regbank u_regbank (
         .clk                 (clk),
         .rst_n               (resetn),
@@ -104,7 +110,9 @@ module adc_peripheral (
         .result_we   (result_we)
     );
 
-    // Conecta o controlador aos registradores.
+    // next fornece o novo valor e we autoriza a escrita na próxima borda.
+    // O próprio banco retém a amostra. adc_result_capture é exercitado
+    // separadamente na bancada do modelo.
     always_comb begin
         hwif_in.eoc.done.next    = done_next;
         hwif_in.eoc.done.we      = done_we;
@@ -112,6 +120,8 @@ module adc_peripheral (
         hwif_in.dout.result.we   = result_we;
     end
 
+    // No ensaio integrado, banco, controlador e SAR compartilham clk.
+    // A calibração fica desabilitada. sar_valid indica amostra disponível.
     sar_adc_wrapper u_sar (
         .clk    (clk),
         .rstn   (resetn),

@@ -1,3 +1,5 @@
+    # Startup do teste de operações. O filtro possui seu próprio vetor
+    # de interrupção em sw/tests/adc_filter/start.S.
 .section .text.start
 .balign 4
 

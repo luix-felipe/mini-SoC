@@ -32,11 +32,13 @@ module adc_bus_adapter (
     logic cooldown;
 
     assign cpuif_req = resetn && valid && !cooldown;
+    // O OR de redução vale 1 se pelo menos um byte será escrito.
     assign cpuif_req_is_wr = |wstrb;
     assign cpuif_addr = addr;
     assign cpuif_wr_data = wdata;
 
-    // Converte os quatro strobes em uma máscara de 32 bits.
+    // O PicoRV32 habilita bytes e o CPUIF habilita bits. Repetir cada
+    // strobe oito vezes faz 4'b0001 habilitar os bits [7:0] de SOC.
     assign cpuif_wr_biten = {
         {8{wstrb[3]}},
         {8{wstrb[2]}},
@@ -44,7 +46,8 @@ module adc_bus_adapter (
         {8{wstrb[0]}}
     };
 
-    // Seleciona a confirmação de leitura ou escrita.
+    // Uma operação termina com o ACK da direção solicitada e sem stall.
+    // O erro só tem significado na conclusão. Uma leitura inválida devolve zero.
     assign ready = cpuif_req &&
         (cpuif_req_is_wr ?
          (cpuif_wr_ack && !cpuif_stall_wr) :
@@ -56,7 +59,7 @@ module adc_bus_adapter (
     assign rdata = (ready && !cpuif_req_is_wr && !access_error)
                    ? cpuif_rd_data : 32'b0;
 
-    // Reserva um ciclo entre transações.
+    // Após ready, bloqueia req por um ciclo para separar transações.
     always_ff @(posedge clk) begin
         if (!resetn)
             cooldown <= 1'b0;

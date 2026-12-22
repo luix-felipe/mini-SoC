@@ -1,3 +1,6 @@
+// Topo do Mini-SoC. O núcleo compartilha um único caminho para buscar
+// instruções, acessar a RAM e ler ou escrever registradores mapeados.
+// Referências: PicoRV32, seção Native Memory Interface, e docs/architecture.md.
 module picorv32_system (
     input  logic        clk,
     input  logic        resetn,
@@ -18,6 +21,8 @@ module picorv32_system (
 `endif
 );
 
+    // Endereços em bytes. Cada LIMIT é o primeiro endereço fora da região.
+    // O limite da RAM coincide com o topo da pilha em sw/common/link.ld.
     localparam logic [31:0] MEMORY_LIMIT = 32'h0000_1000;
     localparam logic [31:0] TOHOST_ADDR  = 32'h1000_0000;
 `ifdef USE_ADC
@@ -50,6 +55,11 @@ module picorv32_system (
     logic        memory_ready;
     logic [31:0] memory_rdata;
 
+    // O Makefile fornece o arquivo externo picorv32.v (PICORV32_RTL).
+    // picorv32 é o módulo e u_cpu é a instância. Em .porta(sinal),
+    // a porta pertence ao núcleo e o sinal pertence a este topo.
+    // O firmware usa -march=rv32i, sem as extensões C (instruções
+    // comprimidas) e M (multiplicação e divisão).
     picorv32 #(
         .ENABLE_COUNTERS   (0),
         .ENABLE_COUNTERS64 (0),
@@ -59,7 +69,10 @@ module picorv32_system (
         .ENABLE_FAST_MUL   (0),
         .ENABLE_DIV        (0),
 `ifdef USE_ADC
-        // IRQ 4 externa, com retenção de pedidos de um ciclo.
+        // Só o bit 4 fica livre em MASKED_IRQ. LATCHED_IRQ retém o pulso
+        // até a CPU atendê-lo, inclusive durante o retorno da IRQ anterior.
+        // PROGADDR_IRQ é um endereço em bytes: corresponde a .org 0x10
+        // no Assembly. Os registradores q guardam o contexto da interrupção.
         .ENABLE_IRQ        (1),
         .ENABLE_IRQ_QREGS  (1),
         .ENABLE_IRQ_TIMER  (0),
@@ -103,6 +116,8 @@ module picorv32_system (
         .pcpi_ready  (1'b0),
 
 `ifdef USE_ADC
+        // A concatenação coloca adc_irq na posição 4 do vetor de 32 bits.
+        // A bancada observa cpu_eoi[4] para delimitar o atendimento.
         .irq         ({27'b0, adc_irq, 4'b0}),
         .eoi         (cpu_eoi),
 `else
@@ -119,13 +134,14 @@ module picorv32_system (
     assign memory_valid = mem_valid && (mem_addr < MEMORY_LIMIT);
 
 `ifdef USE_ADC
-    // Região de dados do periférico, com endereço local de 4 bits.
+    // mem_instr indica busca de instrução. Somente acessos a dados
+    // podem acionar os registradores do ADC.
     assign adc_selected = (mem_addr >= ADC_BASE) && (mem_addr < ADC_LIMIT);
     assign adc_valid = mem_valid && !mem_instr && adc_selected;
 `endif
 
-    // Comparacao controlada: por padrao preserva a memoria direta do baseline.
-    // A flag seleciona o wrapper, sem mudar CPU, decode, mapa ou firmware.
+    // O pré-processador mantém uma única instância u_memory. A opção
+    // USE_SRAM_WRAPPER insere o wrapper sem mudar os endereços da CPU.
 `ifdef USE_SRAM_WRAPPER
     sram_wrapper u_memory (
 `else
@@ -141,7 +157,8 @@ module picorv32_system (
         .rdata  (memory_rdata)
     );
 
-    // Multiplexador da resposta para a CPU.
+    // Devolve apenas a resposta do destino selecionado. Sem destino,
+    // ready permanece baixo e o pedido pode bloquear até o timeout do TB.
     always_comb begin
         mem_ready = 1'b0;
         mem_rdata = 32'b0;
@@ -164,6 +181,8 @@ module picorv32_system (
     end
 
 `ifdef USE_ADC
+    // O banco recebe só o deslocamento: 0x2000_0008 vira 0x8 (DOUT).
+    // adc_access_error é observado pelo TB e não gera trap no núcleo.
     adc_peripheral u_adc (
         .clk          (clk),
         .resetn       (resetn),
@@ -187,7 +206,9 @@ module picorv32_system (
     );
 `endif
 
-    // Registra o resultado escrito pelo firmware.
+    // tohost comunica o resultado ao testbench. Qualquer byte habilitado
+    // ativa test_done e copia a palavra inteira. O valor de sucesso depende
+    // do firmware: 1 nas operações e no filtro, a amostra no teste de IRQ.
     always_ff @(posedge clk) begin
         if (!resetn) begin
             test_done  <= 1'b0;

@@ -9,6 +9,8 @@ if (( $# < 2 )); then
 fi
 simulation_name="$1"
 simulation_program="$2"
+# Retira o nome e o arquivo .vvp. Os argumentos restantes, como +vcd,
+# seguem para o simulador por meio de "$@".
 shift 2
 case "$simulation_name" in
     wrapper|system-wrapper) ;;

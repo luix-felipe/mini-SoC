@@ -1,4 +1,5 @@
-// Integração local CHIPUS.
+// Capturador da bancada isolada. No topo integrado, o banco de
+// registradores armazena a amostra em DOUT e a conclusão em EOC.
 // Referência de interface: sky130_cw_ip, teste tr_sar.sch.
 // Captura result[9:0] quando valid está ativo.
 // Hipótese deste exercício: entradas síncronas a clk.
@@ -25,7 +26,8 @@ module adc_result_capture (
             if (clear_done)
                 done <= 1'b0;
 
-            // A captura tem prioridade sobre a limpeza.
+            // Se clear_done e adc_valid coincidirem, a última atribuição
+            // a done neste bloco prevalece e sinaliza a nova amostra.
             if (adc_valid) begin
                 sample <= adc_result;
                 done   <= 1'b1;

@@ -96,8 +96,8 @@ module tb_simple_memory;
         end
     end
 
-    // Executa uma leitura normal até sua conclusão.
-    // Será usada para verificar a recuperação após o reset.
+    // O driver conduz o pedido. O monitor acima verifica de forma
+    // independente se os sinais permanecem estáveis até a confirmação.
     task automatic memory_read (
         input  logic [31:0] address,
         output logic [31:0] data
@@ -165,7 +165,8 @@ module tb_simple_memory;
         wstrb  = 4'b0000;
         resetn = 1'b0;
 
-        // Prepara a referência e o conteúdo da memória.
+        // O mesmo HEX fornece a referência e a carga inicial. Comparar
+        // as leituras verifica o caminho da RAM, não a execução do programa.
         $readmemh(
             "build/firmware/firmware.hex",
             expected_words,

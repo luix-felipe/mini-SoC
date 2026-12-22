@@ -121,7 +121,8 @@ test-adc-regbank: gen-adc-regbank check-verilator-tools
 	@mkdir -p $(BUILD_DIR)/logs
 	@set -o pipefail; $(ADC_REGBANK_TB_DIR)/Vtb_adc_regbank 2>&1 | tee $(BUILD_DIR)/logs/adc-regbank.log
 
-# Testes integrados usam a mesma filelist, com firmware e TB específicos.
+# system-adc.f habilita o periférico e o modelo SAR nas duas bancadas.
+# --trace compila o suporte ao VCD. SIM_ARGS=+vcd ativa a gravação no TB.
 ADC_SYSTEM_FLAGS := --binary --timing --trace --timescale 1ns/1ps \
 	sim/verilator/adc-regbank.vlt $(PICORV32_RTL) -f sim/filelists/system-adc.f
 
@@ -133,6 +134,9 @@ sim-adc-irq: firmware-adc-irq gen-adc-regbank check-verilator-tools
 	@mkdir -p $(BUILD_DIR)/logs
 	@set -o pipefail; $(ADC_IRQ_DIR)/obj_dir/Vtb_adc_irq $(SIM_ARGS) 2>&1 | tee $(BUILD_DIR)/logs/adc-irq.log
 
+# nm lista os símbolos definidos pelo linker. A função address extrai
+# os endereços dos vetores e contadores e falha se faltar algum símbolo.
+# Os -D repassam esses endereços ao TB, mesmo se o firmware mudar de tamanho.
 sim-adc-filter: firmware-adc-filter gen-adc-regbank check-verilator-tools
 	@set -e -o pipefail; \
 		symbols=$$($(NM) -n $(ADC_FILTER_ELF)); \

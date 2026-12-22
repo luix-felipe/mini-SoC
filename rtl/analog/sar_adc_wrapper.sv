@@ -1,6 +1,7 @@
-// Fronteira estrutural CHIPUS para o ADC.
-// Referencia de pinos: sky130_cw_ip/lef/sar_10b.lef, revisao
-// O backend fisico requer a declaracao/netlist da macro entregue por AMS.
+// Interface entre o controlador digital e o SAR de 10 bits.
+// Pinos de referência: sky130_cw_ip/lef/sar_10b.lef, revisão 9f21b1c.
+// O controlador envia en. O SAR devolve result em paralelo e um sinal
+// valid que indica quando o controlador pode capturar a palavra.
 module sar_adc_wrapper (
     input  wire       clk,
     input  wire       rstn,
@@ -19,7 +20,12 @@ module sar_adc_wrapper (
     , input wire [9:0] sim_sample_code
 `endif
 );
+    // As listas sim/filelists/adc.f e system-adc.f definem essa opção.
+    // O pré-processador escolhe um dos dois módulos para a instância u_adc
+    // antes da simulação. Não há um seletor de hardware entre os módulos.
 `ifdef ADC_BEHAVIORAL_MODEL
+    // A bancada fornece um código pronto. O modelo reproduz a temporização
+    // da interface e deixa a conversão de vinp - vinn para o ensaio elétrico.
     sar_adc_model u_adc (
         .clk         (clk),
         .rstn        (rstn),
@@ -30,9 +36,9 @@ module sar_adc_wrapper (
         .result      (result)
     );
 `else
-    // Correspondencia estrutural proposta a partir dos nomes no LEF.
-    // A compilacao fisica precisa fornecer a definicao externa de sar_10b
-    // e a configuracao que associa esta instancia a suas vistas LEF/GDS/timing.
+    // A síntese recebe sar_10b_blackbox.v. A integração física ainda exige
+    // as vistas de layout e temporização compatíveis com estas portas.
+    // Cada pino resultN corresponde ao bit N da palavra entregue ao controle.
     sar_10b u_adc (
         .clk     (clk),
         .rstn    (rstn),

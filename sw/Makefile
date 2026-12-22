@@ -25,7 +25,9 @@ ADC_FILTER_ELF := $(ADC_FILTER_DIR)/firmware.elf
 ADC_FILTER_HEX := $(ADC_FILTER_DIR)/firmware.hex
 PICORV32_FW_DIR := $(IP_CANDIDATES_DIR)/riscv/picorv32/firmware
 
-# Estes parâmetros continuam iguais aos do baseline aprovado.
+# rv32i seleciona as instruções inteiras de 32 bits. ilp32 define int,
+# long e ponteiros com 32 bits. O startup do projeto substitui o padrão
+# do compilador e o linker usa o mapa de sw/common/link.ld.
 ARCH_FLAGS := -march=rv32i -mabi=ilp32
 ASSEMBLY_FLAGS := $(ARCH_FLAGS) -mno-relax
 C_FLAGS := $(ARCH_FLAGS) -O0 -ffreestanding -fno-builtin -fno-pic \
@@ -60,6 +62,8 @@ $(C_OBJECT): $(C_SOURCE) sw/Makefile | $(FW_BUILD_DIR)
 $(FW_ELF): $(START_OBJECT) $(C_OBJECT) $(LINKER_SCRIPT) sw/Makefile
 	$(CC) $(LINK_FLAGS) -Wl,-Map=$(FW_MAP) -o $@ $(START_OBJECT) $(C_OBJECT)
 
+# O ELF conserva símbolos para inspeção. objcopy extrai os bytes que
+# serão carregados na RAM. O conversor NoX agrupa quatro bytes por linha.
 $(FW_BIN): $(FW_ELF)
 	$(OBJCOPY) -O binary $< $@
 
@@ -67,6 +71,7 @@ $(FW_BIN): $(FW_ELF)
 $(FW_HEX): $(FW_BIN) $(NOX_SCRIPTS)/freedom-bin2hex.py
 	$(PYTHON) $(NOX_SCRIPTS)/freedom-bin2hex.py --bit-width 32 $< $@
 
+# ROM de referência do teste de operações. Os TBs carregam o HEX na RAM.
 $(BOOT_ROM): $(FW_HEX) $(NOX_SCRIPTS)/gen_rom.py
 	$(PYTHON) $(NOX_SCRIPTS)/gen_rom.py --in_hex $(FW_HEX) --out_v $@
 
@@ -87,6 +92,8 @@ $(ADC_IRQ_ELF): sw/tests/adc_irq/test.S $(PICORV32_FW_DIR)/custom_ops.S $(LINKER
 $(ADC_FILTER_DIR)/start.o: sw/tests/adc_filter/start.S $(PICORV32_FW_DIR)/custom_ops.S sw/Makefile | $(ADC_FILTER_DIR)
 	$(CC) -c $(ASSEMBLY_FLAGS) -I$(PICORV32_FW_DIR) -o $@ $<
 
+# O filtro troca -O0 por -Os para priorizar o tamanho do código em 4 KiB.
+# Na receita, $< é o fonte C e $@ é o objeto gerado para a aplicação.
 $(ADC_FILTER_DIR)/test.o: sw/tests/adc_filter/test.c sw/Makefile | $(ADC_FILTER_DIR)
 	$(CC) -c $(filter-out -O0,$(C_FLAGS)) -Os -o $@ $<
 

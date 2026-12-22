@@ -2,7 +2,7 @@
 // Referencia: PicoRV32 README (Native Memory Interface) e simple_memory local,
 // derivada conceitualmente da memoria de testbench_ez.v upstream.
 // Uma solicitacao por vez; a resposta vem da memoria, nao apenas do endereco.
-// Ainda NAO instancia macro SRAM: pinos/latencia/mascaras reais dependem de Lucas.
+// A macro física exigirá adaptar aqui a pinagem, a latência e as máscaras.
 module sram_wrapper (
     input  logic        clk,
     input  logic        resetn,
@@ -16,10 +16,10 @@ module sram_wrapper (
     output logic [31:0] rdata
 );
 
-    // Backend atual: 1024 x 32 bits (4 KiB), endereco em bytes.
-    // O decode de faixa continua no sistema; o wrapper nao rejeita bits altos.
-    // Reset sincrono ativo baixo limpa a interface, mas nao apaga o array.
-    // Esta versao apenas conecta portas: nao acrescenta latencia/controlador.
+    // O topo seleciona os endereços de 0 a 0x0FFF. Este wrapper só liga
+    // as portas e repassa a resposta sem acrescentar ciclos.
+    // Na simulação, u_model usa a matriz de 1024 palavras de simple_memory.sv.
+    // Na síntese, flow/synth/system.f fornece a declaração blackbox homônima.
     simple_memory u_model (
         .clk    (clk),
         .resetn (resetn),

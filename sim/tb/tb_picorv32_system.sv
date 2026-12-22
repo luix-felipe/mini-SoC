@@ -35,7 +35,8 @@ module tb_picorv32_system;
             `FW_WORD_COUNT
         );
 
-        // Preload e recurso do TB, nao mecanismo de boot da macro fisica.
+        // Com o wrapper, a matriz fica um nível abaixo, dentro de u_model.
+        // Esta carga direta é um recurso da simulação. O boot físico fica em aberto.
 `ifdef USE_SRAM_WRAPPER
         $display("[INFO] Backend selecionado: sram_wrapper + simple_memory");
         $readmemh(
@@ -94,6 +95,8 @@ module tb_picorv32_system;
                 );
             end
 
+            // sw/common/start.S escreve o retorno de main em tohost.
+            // Para este firmware, 1 indica sucesso e 2 a 8 identificam falhas.
             if (test_done) begin
                 if (test_value !== 32'h0000_0001) begin
                     $fatal(

@@ -1,4 +1,5 @@
-// Teste CHIPUS de IRQ 4 com as instruções de interrupção do PicoRV32 upstream.
+// Teste isolado da IRQ 4 no SoC. O programa principal usa t3 e t4,
+// enquanto o vetor usa t0 a t2 e entrega a amostra e a contagem em s0 e s1.
 #include "custom_ops.S"
 
 .section .text.start
@@ -10,6 +11,8 @@
 _start:
     j boot
 
+    # Endereço do vetor no RTL. O mesmo valor numérico aparece abaixo
+    # como máscara da IRQ 4 porque 1 deslocado quatro posições vale 0x10.
 .org 0x10
 
 irq_vec:
@@ -45,7 +48,8 @@ boot:
     li t4, 1
     sw t4, 0(t3)
 
-    # Simula outra atividade do processador.
+    # O laço permite observar o desvio e o retorno ao trabalho em andamento.
+    # Seus ciclos entram no tempo total do teste, além da conversão e da IRQ.
     li t3, 64
 
 work:

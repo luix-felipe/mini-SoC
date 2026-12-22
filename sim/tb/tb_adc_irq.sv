@@ -8,6 +8,8 @@ module tb_adc_irq;
 
     // Código fornecido ao modelo do ADC.
     localparam logic [9:0] SAMPLE_CODE = 10'd500;
+    // Neste teste o firmware escreve a própria amostra em tohost.
+    // Os 22 zeros à esquerda completam a palavra de 32 bits lida em DOUT.
     localparam logic [31:0] EXPECTED = {22'b0, SAMPLE_CODE};
 
     wire trap;
@@ -65,6 +67,8 @@ module tb_adc_irq;
             if (dut.adc_access_error)
                 $fatal(1, "[FAIL] Acesso invalido ao ADC");
 
+            // Contamos três eventos distintos. A IRQ pede atendimento,
+            // a subida de EOI[4] indica sua entrada e a queda indica o retorno.
             if (dut.adc_irq) begin
                 irq_count = irq_count + 1;
                 $display("[IRQ] Conversao concluida");

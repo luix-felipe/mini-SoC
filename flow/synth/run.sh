@@ -34,6 +34,8 @@ for src in "${sources[@]}"; do
     test -s "$src"
 done
 
+# Os dois modos começam com a lógica genérica. -noabc adia o mapeamento.
+# As asserções exigem uma instância de cada macro e rejeitam latches.
 script="$out/synth-$mode.ys"
 {
     printf 'read_verilog -sv -DUSE_ADC -DUSE_SRAM_WRAPPER "%s"' "$picorv32_rtl"
@@ -53,6 +55,9 @@ YOSYS_SCRIPT
 } > "$script"
 
 if [[ "$mode" == sky130 ]]; then
+    # A Liberty fornece as células digitais e suas áreas. dfflibmap
+    # mapeia os flip-flops e ABC mapeia a lógica combinacional.
+    # As duas blackboxes ficam fora da estimativa de área.
     pdk_dir="${PDK_ROOT:-/opt/pdks}/${PDK:-sky130A}"
     lib=${SYNTH_LIBERTY:-"$pdk_dir/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"}
     exclusion_dir="$pdk_dir/libs.tech/openlane/sky130_fd_sc_hd"
@@ -88,7 +93,9 @@ fi
 cat "$out/stat-generic.rpt"
 
 if [[ "$mode" == sky130 ]]; then
-    # Reabre a netlist usando as declarações completas de portas das células.
+    # Reabre a netlist com as portas das células e das duas blackboxes.
+    # check -assert verifica a estrutura. O SDC será usado na análise
+    # temporal, que é uma etapa separada deste script.
     "$yosys_bin" -Q -T -q -l "$out/check-netlist.log" -p "
         read_liberty -lib \"$lib\";
         read_verilog flow/synth/sar_10b_blackbox.v flow/synth/simple_memory_blackbox.v;

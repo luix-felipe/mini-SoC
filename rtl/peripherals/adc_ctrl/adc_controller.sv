@@ -24,13 +24,15 @@ module adc_controller (
 
     logic conversion_complete;
 
-    // Aceita pedidos quando o ADC está livre.
+    // START dura um ciclo. Se o ADC estiver ocupado ou ainda apresentar
+    // valid, o pedido é descartado. O controlador não mantém fila.
     assign sar_en = resetn && start && !busy && !sar_valid;
 
-    // Identifica a conclusão de uma conversão ativa.
+    // Só uma conversão em andamento pode atualizar DOUT e gerar IRQ.
     assign conversion_complete = resetn && busy && sar_valid;
 
-    // Limpa DONE ao iniciar e seta DONE ao concluir.
+    // Na aceitação, grava DONE=0 e preserva DOUT. Na conclusão, grava
+    // DONE=1 e a amostra na mesma borda do banco de registradores.
     assign done_we = sar_en || conversion_complete;
     assign done_next = conversion_complete;
 
@@ -38,7 +40,8 @@ module adc_controller (
     assign result_next = sar_result;
     assign result_we = conversion_complete;
 
-    // Controla o estado ocupado do ADC.
+    // Reset síncrono ativo baixo. busy cobre o intervalo entre a
+    // aceitação de sar_en e a borda que captura sar_valid.
     always_ff @(posedge clk) begin
         if (!resetn)
             busy <= 1'b0;

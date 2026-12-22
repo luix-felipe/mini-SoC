@@ -16,7 +16,9 @@ module simple_memory (
     // 1024 palavras × 4 bytes = 4096 bytes = 4 KiB.
     localparam int WORD_COUNT = 1024;
 
-    // Array que representa fisicamente a memória.
+    // O testbench pode carregar o HEX diretamente nesta matriz com $readmemh.
+    // Cada posição guarda 32 bits. A CPU interpreta esses bits como instrução
+    // ou dado conforme o acesso que originou a leitura.
     logic [31:0] memory [0:WORD_COUNT-1];
 
     // A CPU endereça bytes, mas o array é indexado por palavras.
@@ -27,20 +29,23 @@ module simple_memory (
 
     assign word_index = addr[11:2];
 
+    // Reset síncrono ativo baixo. Somente as saídas são reiniciadas.
     always_ff @(posedge clk) begin
         if (!resetn) begin
             ready <= 1'b0;
             rdata <= 32'b0;
         end else begin
-            // Por padrão não há resposta.
+            // Sem novo pedido, ready volta a zero na próxima atualização.
             ready <= 1'b0;
 
-            // Aceita uma nova transação quando valid está ativo e a
-            // transação anterior não está sendo confirmada.
+            // A condição usa o ready anterior à borda. As atribuições <=
+            // preparam a resposta para a próxima subida com valid && ready.
+            // Nessa subida, !ready é falso e evita repetir a operação.
             if (valid && !ready) begin
                 ready <= 1'b1;
 
-                // Em uma leitura, o conteúdo aparece em rdata.
+                // Em escrita, rdata recebe a palavra anterior à alteração.
+                // O solicitante só usa rdata quando wstrb é zero.
                 rdata <= memory[word_index];
 
                 // Em uma escrita, cada bit de wstrb habilita um byte.

@@ -77,6 +77,8 @@ module tb_sar_adc_model;
         en = 1'b1;
         clear_done = 1'b1;
         expected_result = code;
+        // Aqui o XOR tem dois operandos. A máscara inverte só o bit 0
+        // da referência para provar que o monitor detecta um valor incorreto.
         if ($test$plusargs("bad_expected"))
             expected_result = code ^ 10'b1;
         // A proxima borda aceita en. A resposta e prevista 11 ciclos depois.
