@@ -1,12 +1,15 @@
 # Testes do SAR ADC e captura digital
 
+Atualização de 2026-12-21. O modelo SAR foi integrado ao PicoRV32 e os testes
+de IRQ e de média móvel passaram. Veja os [resultados integrados](evidence/system/README.md).
+Os ensaios elétricos e isolados abaixo registram a qualificação anterior à integração.
+
 Consolidação em 2026-11-30 para o repasse ao novo orientador. Luiz executou os
 ensaios abaixo e enviou medições, gráficos e logs durante o laboratório.
 Esta atualização registra essas evidências sem executar novamente as simulações.
 
-Há dois caminhos separados: simulação elétrica/mista do SAR no Ngspice e
-teste digital isolado do capturador no Icarus. Ainda não há simulação conjunta
-com o processador nem macro ADC conectada ao topo.
+Na etapa de 30/11, os caminhos exercitados eram a simulação elétrica/mista do
+SAR no Ngspice e o teste digital isolado do capturador no Icarus.
 
 ## 1. Origem e adaptações do SAR
 
@@ -396,5 +399,6 @@ terminando com `tohost=1` em 386 ciclos.
 Logs completos ficam em `build/logs/adc-model*.log` e o VCD em
 `build/tb_sar_adc_model.vcd`. Na entrega de 2026-12-12, o
 [banco de registradores](adc-regbank.md) foi gerado e testado isoladamente.
-A conexão ao topo, a interrupção, o firmware de média móvel, a medição de
-perda de amostras, o CDC e a integração física seguem como entregas posteriores.
+A conexão ao topo, a IRQ 4 e o firmware de média móvel foram verificados em dezembro.
+A avaliação de uma taxa periódica de amostragem, CDC e integração física
+permanece no escopo de trabalhos futuros.

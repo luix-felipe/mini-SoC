@@ -6,7 +6,11 @@ ADC_REGBANK_PKG := $(ADC_REGBANK_DIR)/adc_regbank_pkg.sv
 ADC_REGBANK_RTL := $(ADC_REGBANK_DIR)/adc_regbank.sv
 ADC_REGBANK_HWIF := $(ADC_REGBANK_DIR)/adc_regbank_hwif.rpt
 
-.PHONY: gen-adc-regbank
+.PHONY: setup-peakrdl gen-adc-regbank
+setup-peakrdl:
+	env -u PYTHONPATH $(PYTHON) -m venv $(BUILD_DIR)/peakrdl-venv
+	env -u PYTHONPATH $(BUILD_DIR)/peakrdl-venv/bin/python -m pip install -r flow/requirements-peakrdl.txt
+
 gen-adc-regbank: $(ADC_REGBANK_PKG) $(ADC_REGBANK_RTL) $(ADC_REGBANK_HWIF)
 
 # Uma invocação do PeakRDL produz os três arquivos juntos (GNU Make 4.3+).

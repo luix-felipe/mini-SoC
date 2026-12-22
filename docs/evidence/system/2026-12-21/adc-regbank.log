@@ -1,0 +1,7 @@
+[PASS] RESET: START=0, EOC=0, DOUT=0
+[PASS] SOC: START de um ciclo, mascara e bits reservados
+[PASS] CONCLUSAO: EOC=1, DOUT=500 retidos apos leitura
+[PASS] NOVO PEDIDO: EOC limpo, DOUT preservado ate a amostra 1023
+[PASS] ACESSO: direcao, offset ausente e desalinhamento rejeitados
+[PASS] ADC_REGBANK: reset, comando, captura, retencao e acessos
+- sim/tb/tb_adc_regbank.sv:153: Verilog $finish

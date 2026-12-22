@@ -1,5 +1,9 @@
 `timescale 1ns/1ps
 
+`ifndef FW_WORD_COUNT
+`define FW_WORD_COUNT 80
+`endif
+
 // Teste isolado da memória, sem processador ou wrapper.
 // O HEX fornece apenas o conteúdo inicial: não executamos instruções.
 
@@ -21,8 +25,8 @@ module tb_simple_memory;
     // Resultado de uma leitura concluída.
     logic [31:0] read_value;
 
-    // Quantidade de palavras do firmware.hex atual.
-    localparam int FW_WORD_COUNT = 80;
+    // O Makefile calcula a quantidade de palavras do HEX gerado.
+    localparam int FW_WORD_COUNT = `FW_WORD_COUNT;
 
     // Referência usada nas comparações.
     logic [31:0] expected_words [0:FW_WORD_COUNT-1];

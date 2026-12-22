@@ -1,0 +1,24 @@
+[ADC] Entrada=500
+[CPU] Amostra 1 processada em 349 ciclos
+[ADC] Entrada=508
+[CPU] Amostra 2 processada em 468 ciclos
+[ADC] Entrada=496
+[CPU] Amostra 3 processada em 465 ciclos
+[ADC] Entrada=512
+[CPU] Amostra 4 processada em 510 ciclos
+[ADC] Entrada=504
+[CPU] Amostra 5 processada em 513 ciclos
+[ADC] Entrada=500
+[CPU] Amostra 6 processada em 517 ciclos
+[ADC] Entrada=508
+[CPU] Amostra 7 processada em 510 ciclos
+[ADC] Entrada=496
+[CPU] Amostra 8 processada em 510 ciclos
+[PASS] Media 0 = 504
+[PASS] Media 1 = 505
+[PASS] Media 2 = 503
+[PASS] Media 3 = 506
+[PASS] Media 4 = 502
+[PASS] Oito amostras processadas
+[INFO] Maior latencia = 517 ciclos
+- sim/tb/tb_adc_filter.sv:158: Verilog $finish

@@ -1,6 +1,45 @@
 # Arquitetura e plano de integração do CHIPUS Mini-SoC
 
-> **Estado atual — 2026-12-12:** o [banco de registradores do ADC](adc-regbank.md)
+## Arquitetura integrada — 2026-12-21
+
+O topo `picorv32_system` integra o PicoRV32, o decodificador de endereços,
+memória unificada de 4 KiB, `tohost` e o periférico SAR ADC. Com `USE_ADC`,
+o processador utiliza a IRQ 4 latched e o vetor de interrupção em `0x10`.
+
+| Faixa/endereço | Destino e acesso |
+| --- | --- |
+| `0x00000000–0x00000FFF` | RAM, código e dados, reset PC=0 e pilha no limite superior |
+| `0x10000000` | `tohost`, leitura/escrita de resultado de teste |
+| `0x20000000` | SOC.START, escrita |
+| `0x20000004` | EOC.DONE, leitura |
+| `0x20000008` | DOUT.RESULT[9:0], leitura |
+| `0x2000000C–0x2000000F` | Reservado, erros locais do regbank |
+
+O `adc_bus_adapter` converte a interface nativa para CPUIF e reserva um ciclo
+entre transações. `adc_controller` aceita SOC quando o conversor está livre,
+limpa EOC e captura a conclusão no próprio regbank. O trecho da IRQ conduz
+o pulso de captura ao bit 4 do PicoRV32. O modelo SAR é selecionado durante
+simulação com `ADC_BEHAVIORAL_MODEL`.
+
+O clock comum de 1 MHz e o reset ativo baixo foram usados na aplicação
+integrada. A simulação utiliza a memória comportamental com preload do HEX.
+Na síntese, `USE_SRAM_WRAPPER` preserva o wrapper e as declarações
+`simple_memory` e `sar_10b` como blackboxes. O mapeamento SKY130 HD produziu
+7.069 células digitais e área de 92.477,4432 µm², com zero problemas estruturais.
+
+O firmware de média móvel processou oito amostras e calculou cinco médias
+corretas. A maior latência observada de processamento foi de 517 ciclos.
+Ficam para trabalhos futuros o período de amostragem especificado, a
+otimização de desempenho e clocks, a substituição das blackboxes pelas
+vistas físicas, o mecanismo de boot no chip, STA e implementação física.
+
+Consultar [comandos](commands.md), [regbank](adc-regbank.md),
+[evidências](evidence/system/README.md) e [síntese](../flow/README.md).
+As próximas seções registram as decisões e propostas de etapas anteriores.
+
+## Histórico de decisões e qualificação
+
+> **Registro de 2026-12-12:** o [banco de registradores do ADC](adc-regbank.md)
 > foi gerado a partir de SystemRDL e passou no teste isolado no Verilator. O
 > modelo digital do ADC e seu capturador passaram no teste anterior. A janela
 > global, o adaptador do barramento e a conexão do banco ao topo estão pendentes.

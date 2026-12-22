@@ -1,8 +1,8 @@
 # Receitas de software. A raiz inclui este arquivo; também aceita make -C sw.
 ifndef MINI_SOC_ROOT
 .DEFAULT_GOAL := firmware
-.PHONY: firmware check-tools
-firmware check-tools:
+.PHONY: firmware firmware-adc-irq firmware-adc-filter check-tools
+firmware firmware-adc-irq firmware-adc-filter check-tools:
 	$(MAKE) -C .. $@
 else
 
@@ -17,6 +17,13 @@ FW_MAP := $(FW_BUILD_DIR)/firmware.map
 FW_BIN := $(FW_BUILD_DIR)/firmware.bin
 FW_HEX := $(FW_BUILD_DIR)/firmware.hex
 BOOT_ROM := $(FW_BUILD_DIR)/boot_rom.sv
+ADC_IRQ_DIR := $(BUILD_DIR)/adc-irq
+ADC_FILTER_DIR := $(BUILD_DIR)/adc-filter
+ADC_IRQ_ELF := $(ADC_IRQ_DIR)/test.elf
+ADC_IRQ_HEX := $(ADC_IRQ_DIR)/test.hex
+ADC_FILTER_ELF := $(ADC_FILTER_DIR)/firmware.elf
+ADC_FILTER_HEX := $(ADC_FILTER_DIR)/firmware.hex
+PICORV32_FW_DIR := $(IP_CANDIDATES_DIR)/riscv/picorv32/firmware
 
 # Estes parâmetros continuam iguais aos do baseline aprovado.
 ARCH_FLAGS := -march=rv32i -mabi=ilp32
@@ -26,7 +33,7 @@ C_FLAGS := $(ARCH_FLAGS) -O0 -ffreestanding -fno-builtin -fno-pic \
 	-Wall -Wextra -Werror
 LINK_FLAGS := $(ARCH_FLAGS) -nostdlib -nostartfiles -nodefaultlibs \
 	-static -no-pie -Wl,--no-relax -Wl,--build-id=none \
-	-Wl,-T,$(LINKER_SCRIPT) -Wl,-Map=$(FW_MAP)
+	-Wl,-T,$(LINKER_SCRIPT)
 
 .PHONY: check-tools firmware
 # Mesmo com artefatos antigos, validar as ferramentas da sessão atual.
@@ -51,7 +58,7 @@ $(C_OBJECT): $(C_SOURCE) sw/Makefile | $(FW_BUILD_DIR)
 
 # Linker reúne objetos e aplica o mapa de memória.
 $(FW_ELF): $(START_OBJECT) $(C_OBJECT) $(LINKER_SCRIPT) sw/Makefile
-	$(CC) $(LINK_FLAGS) -o $@ $(START_OBJECT) $(C_OBJECT)
+	$(CC) $(LINK_FLAGS) -Wl,-Map=$(FW_MAP) -o $@ $(START_OBJECT) $(C_OBJECT)
 
 $(FW_BIN): $(FW_ELF)
 	$(OBJCOPY) -O binary $< $@
@@ -62,5 +69,40 @@ $(FW_HEX): $(FW_BIN) $(NOX_SCRIPTS)/freedom-bin2hex.py
 
 $(BOOT_ROM): $(FW_HEX) $(NOX_SCRIPTS)/gen_rom.py
 	$(PYTHON) $(NOX_SCRIPTS)/gen_rom.py --in_hex $(FW_HEX) --out_v $@
+
+# Firmware dos testes integrados. Mantém as imagens e mapas separados.
+.PHONY: firmware-adc-irq firmware-adc-filter
+firmware-adc-irq: check-tools $(ADC_IRQ_HEX)
+	@echo "[PASS] Firmware de interrupção em $(ADC_IRQ_DIR)"
+
+firmware-adc-filter: check-tools $(ADC_FILTER_HEX)
+	@echo "[PASS] Firmware de média móvel em $(ADC_FILTER_DIR)"
+
+$(ADC_IRQ_DIR) $(ADC_FILTER_DIR): | $(BUILD_DIR)
+	mkdir -p $@
+
+$(ADC_IRQ_ELF): sw/tests/adc_irq/test.S $(PICORV32_FW_DIR)/custom_ops.S $(LINKER_SCRIPT) sw/Makefile | $(ADC_IRQ_DIR)
+	$(CC) $(LINK_FLAGS) -mno-relax -I$(PICORV32_FW_DIR) -Wl,-Map=$(ADC_IRQ_DIR)/test.map -o $@ $<
+
+$(ADC_FILTER_DIR)/start.o: sw/tests/adc_filter/start.S $(PICORV32_FW_DIR)/custom_ops.S sw/Makefile | $(ADC_FILTER_DIR)
+	$(CC) -c $(ASSEMBLY_FLAGS) -I$(PICORV32_FW_DIR) -o $@ $<
+
+$(ADC_FILTER_DIR)/test.o: sw/tests/adc_filter/test.c sw/Makefile | $(ADC_FILTER_DIR)
+	$(CC) -c $(filter-out -O0,$(C_FLAGS)) -Os -o $@ $<
+
+$(ADC_FILTER_ELF): $(ADC_FILTER_DIR)/start.o $(ADC_FILTER_DIR)/test.o $(LINKER_SCRIPT) sw/Makefile
+	$(CC) $(LINK_FLAGS) -Wl,-Map=$(ADC_FILTER_DIR)/firmware.map -o $@ $(ADC_FILTER_DIR)/start.o $(ADC_FILTER_DIR)/test.o
+
+$(ADC_IRQ_DIR)/test.bin: $(ADC_IRQ_ELF)
+	$(OBJCOPY) -O binary $< $@
+
+$(ADC_FILTER_DIR)/firmware.bin: $(ADC_FILTER_ELF)
+	$(OBJCOPY) -O binary $< $@
+
+$(ADC_IRQ_HEX): $(ADC_IRQ_DIR)/test.bin $(NOX_SCRIPTS)/freedom-bin2hex.py
+	$(PYTHON) $(NOX_SCRIPTS)/freedom-bin2hex.py --bit-width 32 $< $@
+
+$(ADC_FILTER_HEX): $(ADC_FILTER_DIR)/firmware.bin $(NOX_SCRIPTS)/freedom-bin2hex.py
+	$(PYTHON) $(NOX_SCRIPTS)/freedom-bin2hex.py --bit-width 32 $< $@
 
 endif

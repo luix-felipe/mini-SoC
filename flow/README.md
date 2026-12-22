@@ -5,6 +5,65 @@ Este diretório corresponde à etapa de hardware após a simulação funcional.
 - `synth/`: seleção de fontes, bibliotecas e comandos de síntese lógica;
 - `pnr/`: configuração LibreLane/OpenROAD, SDC, floorplan e integração de macros.
 
+## Síntese do SoC com ADC — 2026-12-20
+
+A simulação integrada executou o firmware de média móvel, com oito conversões
+e cinco resultados corretos. A primeira síntese considera a lógica digital
+externa às macros. `simple_memory` e `sar_10b` entram pelas declarações blackbox
+de `flow/synth/`. A interface da memória ainda é a fronteira provisória de 4 KiB
+do wrapper. A lógica interna da macro, sua área e seus atrasos ficam para quando
+as vistas físicas correspondentes forem entregues.
+
+Na raiz de `mini-SoC`, execute `make synth-generic` para a síntese genérica
+no WSL ou `make synth` dentro do Docker SKY130A para executar também o mapeamento
+tecnológico. O alvo usa `gen-adc-regbank` e a lista exclusiva
+[`synth/system.f`](synth/system.f). Se for necessário regenerar o banco em uma
+máquina nova, prepare o ambiente PeakRDL conforme [adc-regbank.md](../docs/adc-regbank.md).
+
+O [script de síntese](synth/run.sh) prepara cópias dos dois arquivos gerados
+pelo PeakRDL 1.3.1 em `build/synth/rtl/`. Os campos fixos das `struct` passam a
+`struct packed` e os temporários locais de `always_comb` passam de `automatic logic`
+a `logic`. Os acessos por nome são preservados. O Yosys 0.39 do WSL elaborou essas
+cópias e o testbench isolado do banco passou no Verilator. Isso permite usar o
+frontend disponível sem baixar o sv2v. A transformação se restringe aos arquivos
+gerados, cujas versões e conteúdo devem ser conferidos caso a RDL evolua.
+
+A regressão integrada da média móvel também passou com as cópias adaptadas,
+reproduzindo os oito resultados brutos, as cinco médias e as latências do
+teste funcional original. `make synth-generic` concluiu no WSL com zero
+problemas estruturais, 8.587 células digitais genéricas e duas blackboxes.
+
+Luiz executou `make synth` no contêiner SKY130A em 2026-12-20. O log da
+síntese e a releitura da netlist registraram zero problemas estruturais.
+Foram preservadas uma instância de `sar_10b` e uma de `simple_memory`.
+O mapeamento produziu 7.069 células digitais, com área de 92.477,4432 µm²
+(0,092477 mm²), dos quais 35.330,1344 µm² são elementos sequenciais.
+As áreas das duas blackboxes são desconhecidas no relatório. A seleção de
+236 nomes de células excluídas foi aplicada ao mapeamento. O ABC registrou
+avisos de portas com múltiplas saídas e de rede combinacional; os checks
+estruturais e as asserções de seleção foram aprovados.
+
+O fluxo ativa `USE_ADC` e `USE_SRAM_WRAPPER`, lê a CPU upstream, elabora a
+hierarquia, sintetiza e verifica a presença de exatamente uma instância de
+cada blackbox. No Docker, o mapeamento usa a Liberty típica
+`sky130_fd_sc_hd__tt_025C_1v80.lib` e aplica as listas `no_synth.cells` e
+`drc_exclude.cells` da biblioteca. A netlist mapeada é reaberta com a Liberty
+e as blackboxes para conferir conexões, hierarquia e células residuais.
+
+| Artefato em `build/synth/` | Conteúdo |
+| --- | --- |
+| `synth-generic.ys` / `synth-sky130.ys` | Comandos efetivos do Yosys |
+| `stat-generic.rpt` | Estatísticas das células genéricas |
+| `stat-sky130.rpt` | Estatísticas de células e área digital mapeadas |
+| `picorv32_system-generic.v` / `picorv32_system-sky130.v` | Netlists |
+| `synth-sky130.log` / `check-netlist.log` | Logs do mapeamento e da verificação |
+| `excluded-cells.txt` | Exclusões aplicadas do PDK |
+
+O arquivo [`synth/constraints.sdc`](synth/constraints.sdc) registra o clock
+comum de 1 MHz utilizado na simulação. O mapeamento lógico usa a Liberty típica.
+A análise temporal com o SDC, a avaliação de frequência de amostragem, o
+aumento do clock e a integração das vistas físicas ficam para as etapas seguintes.
+
 ## Como um IP externo entra no projeto
 
 Obter, fornecer e instanciar são três passos diferentes:
@@ -60,8 +119,9 @@ e larguras dos sinais na conexão precisam coincidir. As entradas analógicas e 
 alimentações são ligadas na integração física conforme o contrato da macro.
 Ver [guia de macros do LibreLane](https://librelane.readthedocs.io/en/stable/usage/using_macros.html).
 
-O baseline usa RAM comportamental pequena. Não foi criado um alvo de síntese do
-SoC com macro ainda, pois contratos e vistas de memória/ADC estão pendentes.
+O baseline de simulação usa RAM comportamental pequena. As primeiras entradas
+de síntese com blackboxes estão em `synth/`, enquanto os contratos físicos
+definitivos de memória e ADC permanecem pendentes.
 O experimento anterior, de outro top/configuração, permanece em
 `experiments/picorv32-learning/`. Não confundir seus resultados com este sistema.
 

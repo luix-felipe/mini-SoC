@@ -1,19 +1,20 @@
 # Banco de registradores do SAR ADC
 
-**CHIPUS Mini-SoC · Revisão 02 · 2026-12-12**
+**CHIPUS Mini-SoC · Revisão 03 · 2026-12-21**
 
-**Estado** · Passos 4 e 5 concluídos no banco isolado. Ligação ao topo digital pendente.
+**Estado** · Regbank gerado, verificado e integrado ao topo com IRQ 4.
 
 Na revisão 01, o esboço de Tinoco foi traduzido em três registradores. A revisão
 02 compilou o [SystemRDL](../rtl/peripherals/adc_ctrl/adc_regbank.rdl), gerou o
-SystemVerilog e testou o módulo no Verilator.
+SystemVerilog e testou o módulo no Verilator. A revisão 03 registra a integração
+por firmware e o mapa global implementado.
 
 ## 4. Mapa em SystemRDL
 
 O banco dá ao software um caminho para solicitar uma conversão, consultar seu
 estado e ler o resultado paralelo de 10 bits. Cada registrador ocupa uma
-palavra de 32 bits. Os offsets abaixo são relativos a `BASE_ADC`, que será
-escolhido na integração. O mapa ocupa 12 bytes.
+palavra de 32 bits. Os offsets abaixo são relativos a `ADC_BASE`, definido como
+`0x20000000` no topo digital. O mapa ocupa 12 bytes.
 
 | Offset | Registrador | Campo | Bits | Acesso do software | Valor no reset |
 | --- | --- | --- | --- | --- | --- |
@@ -88,9 +89,9 @@ Trecho do log da simulação de 2026-12-12, com retorno zero.
 [PASS] ADC_REGBANK: reset, comando, captura, retencao e acessos
 ```
 
-## Contrato para o passo 6
+## Integração ao topo digital
 
-| Ponto do fluxo | Porta no RTL gerado | Ação do controle a integrar |
+| Ponto do fluxo | Porta no RTL gerado | Ação do controle integrado |
 | --- | --- | --- |
 | Escrita de SOC | `hwif_out.soc.start.value` | Receber a solicitação e iniciar `en` quando o ADC puder aceitá-la. |
 | Aceitação | `hwif_in.eoc.done.{next,we}` | Habilitar escrita de DONE com 0 e conservar DOUT. |
@@ -99,21 +100,18 @@ Trecho do log da simulação de 2026-12-12, com retorno zero.
 O [modelo do ADC](adc-tests.md#8-primeira-entrega-do-modelo-funcional--2026-12-08)
 entregou `valid` por um ciclo, 11 ciclos após aceitar o pedido. Essa latência
 pertence ao modelo. O banco atual só armazena o que recebe nas portas de hardware.
-O capturador dos testes anteriores já guarda a amostra e o indicador de conclusão.
-Na integração, é preciso decidir onde essa captura fica para evitar dois
-armazenamentos independentes do mesmo resultado.
+O `adc_controller` habilita as entradas de atualização do banco. A amostra e
+o indicador de conclusão ficam nos campos de armazenamento gerados pelo PeakRDL.
 
-O passo 6 inclui adaptar `valid/ready` e `wstrb[3:0]` do PicoRV32 para a CPUIF,
-atribuir a janela global e definir como devolver erros ao SoC. Com acesso
-por palavra, cada bit de `wstrb` corresponde a oito bits da máscara CPUIF.
-A seleção da janela deve conferir o endereço completo antes de enviá-lo à
-porta local de 4 bits. Também ficam para essa etapa o tratamento de pedidos
-com o ADC ocupado e o contrato de clock e reset. Se houver clocks diferentes,
-a transferência do pedido e da amostra precisa de um CDC que preserve o
-evento e a coerência dos 10 bits.
+O `adc_bus_adapter` adapta `valid/ready` e expande cada bit de `wstrb[3:0]` em
+oito bits da máscara CPUIF. O topo decodifica a janela global de `0x20000000`
+a `0x2000000F` antes de enviar os quatro bits do offset. Acessos inválidos na
+janela recebem confirmação e sinalizam `adc_access_error` internamente, com
+zero como dado de leitura. Pedidos de SOC enquanto o ADC está ocupado são
+ignorados pelo controlador. O contrato testado usa clock comum e reset ativo baixo.
 
-Interrupção e média móvel ficam para a integração e os testes com firmware.
-A latência do atendimento e o intervalo entre amostras serão medidos nesse
-caminho, incluindo a política de reconhecimento da IRQ e de eventual perda
-de amostra. O banco isolado foi simulado no WSL. Sua síntese e a execução no
-Docker ainda aguardam verificação.
+O pulso de captura também solicita a IRQ 4 do PicoRV32. Os firmwares de
+interrupção e média móvel foram aprovados com o ADC integrado. As medições
+estão em [evidence/system/README.md](evidence/system/README.md). O banco foi
+sintetizado com o frontend adaptado do Yosys; ver [flow/README.md](../flow/README.md).
+A avaliação do ritmo de amostragem e eventual CDC permanece como trabalho futuro.

@@ -1,6 +1,42 @@
 # AGENTS.md — CHIPUS Mini-SoC hand-off
 
-> Contexto portátil para agentes de código. Última atualização: **2026-12-12**.
+> Contexto portátil para agentes de código. Última atualização: **2026-12-21**.
+
+## Reorganização para entrega — 2026-12-21
+
+Leia o `README.md` da raiz, `docs/README.md` e `docs/commands.md` para o fluxo
+atual. `make setup-peakrdl` e `make gen-adc-regbank` preparam as fontes no WSL.
+Os alvos `make sim-adc-irq`, `make sim-adc-filter`, `make test-adc` e
+`make test-all` automatizam os testes anteriormente executados manualmente.
+`make -B test-all` reproduziu todas as bancadas no WSL com retorno zero.
+Os endereços usados pelo TB do filtro vêm agora dos símbolos do ELF.
+Relatórios e medições pequenos foram preservados em `docs/evidence/system/`
+e `docs/evidence/synthesis/`. Os VCD e as netlists regeneráveis ficam em `build/`.
+Essa reorganização conserva os experimentos e apresentações anteriores.
+Luiz escolheu executar pessoalmente o commit e o push da main. O relatório
+final será consolidado depois do versionamento, conforme nova solicitação.
+
+## Atualização prioritária — SoC funcional e síntese lógica
+
+Luiz completou a integração digital com `USE_ADC`, mapa ADC em `0x20000000`
+(SOC/EOC/DOUT nos offsets 0/4/8), IRQ 4 e o modelo comportamental. Os testes
+`sim/tb/tb_adc_irq.sv` e `sim/tb/tb_adc_filter.sv` passaram no Verilator com
+os firmwares em `sw/tests/adc_irq/` e `sw/tests/adc_filter/`. No filtro de
+quatro amostras, os oito códigos produziram as médias 504/505/503/506/502;
+o maior tempo da conclusão ao processamento foi 517 ciclos, com clock comum
+de 1 MHz. As conversões são solicitadas pelo firmware após o processamento.
+O ensaio não estabelece taxa periódica máxima nem qualifica CDC ou macros.
+
+Por orientação recebida por Luiz, a síntese deve manter SRAM e ADC como
+blackboxes. O alvo `make synth` usa `flow/synth/system.f` e o script de
+síntese mapeada SKY130 HD. `make synth-generic` é a alternativa genérica no WSL.
+A decisão é priorizar esse fluxo e deixar avaliações de desempenho, clocks e
+melhorias como trabalhos futuros. Ver `flow/README.md` para as interfaces e
+restrições da síntese. Luiz executou `make synth` no Docker em 2026-12-20;
+os relatórios conferidos mostram 7.069 células SKY130 HD, área digital
+92.477,4432 µm², uma blackbox de cada macro e zero problemas estruturais
+na releitura da netlist. A substituição das blackboxes pelas vistas físicas,
+o boot da SRAM, STA e signoff continuam pendentes.
 
 ## Atualização prioritária — passos 4 e 5 do ADC
 

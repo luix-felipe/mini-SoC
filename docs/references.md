@@ -1,6 +1,6 @@
 # Repositórios e referências do CHIPUS
 
-Atualizado em 2026-11-30 para o repasse ao novo orientador.
+Atualizado em 2026-12-21 para o repasse do SoC integrado.
 As revisões abaixo foram conferidas nos clones locais. Os exemplos são fontes
 de consulta; sua presença nesta lista não equivale a aprovação para integração.
 

@@ -9,7 +9,7 @@ if (( $# != 0 )); then
 fi
 status=0
 for tool in make python3 riscv64-unknown-elf-gcc riscv64-unknown-elf-objcopy \
-    riscv64-unknown-elf-objdump iverilog vvp verilator yosys openroad \
+    riscv64-unknown-elf-objdump riscv64-unknown-elf-nm iverilog vvp verilator yosys openroad \
     magic netgen ngspice xschem klayout librelane; do
     if command -v "$tool" >/dev/null 2>&1; then
         printf '[OK] %-28s %s\n' "$tool" "$(command -v "$tool")"

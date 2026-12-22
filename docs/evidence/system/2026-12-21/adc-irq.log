@@ -1,0 +1,8 @@
+[BUS] addr=20000000 wdata=00000001 rdata=00000000 wstrb=1111
+[IRQ] Conversao concluida
+[IRQ] Rotina de interrupcao iniciada
+[BUS] addr=20000004 wdata=00000001 rdata=00000001 wstrb=0000
+[BUS] addr=20000008 wdata=00000001 rdata=000001f4 wstrb=0000
+[IRQ] Retorno ao programa principal
+[PASS] ADC_IRQ: amostra=500 ciclos=809
+- sim/tb/tb_adc_irq.sv:108: Verilog $finish

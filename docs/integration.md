@@ -1,8 +1,8 @@
 # Integração PicoRV32, memória e ADC — guia de bancada
 
-> 2026-10-19. Implementação experimental na branch `feature/soc-integration-bringup`.
-> Interfaces e mapa abaixo são **PROPOSTAS**, não contratos aprovados de SRAM/AMS.
-> Documentação pode ser compartilhada com main antes da promoção do código.
+> Registro histórico de 2026-10-19, da branch experimental
+> `feature/soc-integration-bringup`. Para a entrega atual do SoC de dezembro,
+> consulte [architecture.md](architecture.md) e [commands.md](commands.md).
 
 ## 1. O que está implementado
 

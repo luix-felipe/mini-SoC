@@ -1,0 +1,46 @@
+[PASS] Ferramentas de simulação disponíveis
+[INFO] Iniciando quatro leituras
+[PASS] leitura 0: valor=0x00001117
+[PASS] leitura 1: valor=0x00010113
+[PASS] leitura 2: valor=0x00000097
+[PASS] leitura 3: valor=0x014080e7
+[PASS] PROTOCOLO: quatro pedidos, quatro conclusoes
+[PASS] SIMPLE_MEMORY: handshake de leitura verificado
+[PASS] SRAM_WRAPPER: checks=21 transacoes=57 mascaras=16 reset=PASS protocolo=PASS
+[PASS] Ferramentas de firmware disponíveis
+[PASS] Firmware disponível em build/firmware
+[INFO] Carregando firmware: build/firmware/firmware.hex (80 palavras)
+[PASS] PICORV32_SYSTEM: tohost=0x00000001 ciclos=386
+[INFO] Carregando firmware: build/firmware/firmware.hex (80 palavras)
+[INFO] Backend selecionado: sram_wrapper + simple_memory
+[PASS] PICORV32_SYSTEM: tohost=0x00000001 ciclos=386
+[PASS] PICORV32_SYSTEM_WRAPPER: firmware aprovado pelo wrapper nativo
+[PASS] Entrega wrapper nativo: memoria + wrapper + firmware direto e via wrapper
+[PASS] reset inicial e repouso
+[PASS] oito codigos variaveis e entrada alterada durante conversao
+[PASS] limites de 10 bits e codigo do ensaio SPICE
+[PASS] captura tem prioridade sobre clear_done
+[PASS] reset durante conversao e ausencia de resposta residual
+[PASS] SAR_ADC_MODEL: conversoes=13 latencia=11 valid=1_ciclo captura=PASS reset=PASS
+[PASS] falha intencional detectada: bad_expected
+[PASS] falha intencional detectada: request_busy
+[PASS] falha intencional detectada: calibration
+[PASS] falha intencional detectada: unknown_code
+[PASS] RESET: START=0, EOC=0, DOUT=0
+[PASS] SOC: START de um ciclo, mascara e bits reservados
+[PASS] CONCLUSAO: EOC=1, DOUT=500 retidos apos leitura
+[PASS] NOVO PEDIDO: EOC limpo, DOUT preservado ate a amostra 1023
+[PASS] ACESSO: direcao, offset ausente e desalinhamento rejeitados
+[PASS] ADC_REGBANK: reset, comando, captura, retencao e acessos
+[PASS] Firmware de interrupção em build/adc-irq
+[PASS] ADC_IRQ: amostra=500 ciclos=809
+[PASS] Firmware de média móvel em build/adc-filter
+[PASS] Media 0 = 504
+[PASS] Media 1 = 505
+[PASS] Media 2 = 503
+[PASS] Media 3 = 506
+[PASS] Media 4 = 502
+[PASS] Oito amostras processadas
+[INFO] Maior latencia = 517 ciclos
+[PASS] Regressão funcional do ADC
+[PASS] Regressão funcional CHIPUS Mini-SoC

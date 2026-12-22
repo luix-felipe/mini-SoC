@@ -181,10 +181,27 @@ validada pelo diagnóstico de terminal.
 
 ## 7. Validar o projeto separadamente
 
-Depois do diagnóstico, combine o teste antes de executá-lo. Em main, os alvos
-existentes pertencem à entrega original de CPU/memória/wrapper; a branch de estudo
-pode ter um roteiro diferente. Não copie o Makefile de outra branch para corrigir isso.
-Dentro do container, consulte primeiro `make help` e `make -n test`.
+O SoC integrado usa o banco de registradores gerado pelo PeakRDL. No host
+Ubuntu/WSL, instale `python3` e `python3-venv` caso estejam ausentes, então
+prepare o gerador a partir da raiz do projeto:
+
+```bash
+make setup-peakrdl
+make gen-adc-regbank
+```
+
+Os arquivos gerados ficam na pasta compartilhada. Com o ambiente preparado,
+os alvos podem ser executados no contêiner:
+
+```bash
+bash docker/run.sh make test-all
+bash docker/run.sh make synth
+```
+
+O primeiro executa a regressão funcional e o segundo a síntese com as duas
+blackboxes no SKY130. Os alvos e as instruções de inspeção estão em
+[docs/commands.md](../docs/commands.md). A reconstrução forçada do banco
+deve usar o ambiente Python em que o PeakRDL foi instalado.
 
 Não são instalados pyUVM/cocotb: a DV ampliada pertence ao ambiente do João.
 Os scripts não executam firmware, simulações, síntese ou P&R por conta própria.
